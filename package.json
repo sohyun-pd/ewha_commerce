@@ -1,0 +1,7 @@
+{
+  "name": "otgalpi",
+  "private": true,
+  "scripts": {
+    "start": "node prototype/serve.cjs"
+  }
+}
