@@ -1,4 +1,4 @@
-/* 옷갈피 v2 — 탐색(궤도 → 코어 → 옷장 문 열기) · 룩 분해/캐치 · MY 피드 · 내 LOOK.
+/* 옷갈피 v2 — 탐색(궤도 → 코어 → 옷장 문 열기) · OOTD 분해/캐치 · MY 피드 · 내 LOOK.
    AI는 채팅이 아니라 화면 곳곳의 조용한 제안(whisper)으로만 나타난다. 옷장·MIX 규칙은 wardrobe-engine.js를 사용한다. */
 (() => {
   'use strict';
@@ -28,16 +28,16 @@
 
   /* ── 시연 데이터 ─────────────────────────── */
   const people = {
-    muse: {id: 'muse', label: '@muse', description: 'AI MUSE · 청순힙코어', legacy: 'girl', badge: 'AI 큐레이션 · 예시 계정'},
+    muse: {id: 'muse', label: '@muse', description: 'AI MUSE · 클린걸', legacy: 'girl', badge: 'AI 큐레이션 · 예시 계정'},
     senior: {id: 'senior', label: '@sunbae.fit', description: '유행보다 자기 취향이 확실한', legacy: 'senior', badge: '공개 찜 · 예시 계정'},
     work: {id: 'work', label: '@nine.to.six', description: '출근룩인데 좀 다른 취향', legacy: 'work', badge: '공개 찜 · 예시 계정'}
   };
   const cores = [
-    {id: 'clean', area: '가슴팍 광장', ll: [37.5622, 126.9253], name: '청순힙코어', desc: '단정한데 어딘가 삐딱한', count: '8.1k', members: ['muse', 'senior'], legacy: 'hood', mood: 'lime', wx: 0, wy: 0, ws: 170, tags: '청순 힙 걸리시 핀 안경 데일리'},
-    {id: 'office', area: '밑단 거리', ll: [37.4979, 127.0276], name: '센스 일잘러', desc: '일은 잘하고, 옷도 잘 입는', count: '3.6k', members: ['work', 'muse'], legacy: 'work', mood: 'sky', wx: -235, wy: -150, ws: 128, tags: '일잘러 출근 오피스 직장인 블레이저 센스'},
-    {id: 'senior', area: '오른소매 언덕', ll: [37.5446, 127.0557], name: '옷 잘 입는 선배', desc: '유행보다 자기 취향이 확실한', count: '4.4k', members: ['senior', 'work'], legacy: 'scene_denim', mood: 'pink', wx: 215, wy: -185, ws: 138, tags: '선배 취향 데님 체인 캐주얼'},
-    {id: 'minimal', area: '넥라인 마을', ll: [37.5342, 127.0017], name: '미니멀 데일리', desc: '꾸민 듯 안 꾸민 편안함', count: '5.2k', members: ['senior', 'work'], legacy: 'knit', mood: 'sky', wx: -190, wy: 215, ws: 122, tags: '미니멀 심플 니트 데일리 깔끔 베이직'},
-    {id: 'vintage', area: '왼소매 시장', ll: [37.5719, 127.0165], name: '빈티지 데님', desc: '오래 입을수록 멋있는', count: '2.9k', members: ['senior', 'muse'], legacy: 'denim', mood: 'pink', wx: 245, wy: 175, ws: 132, tags: '빈티지 레트로 데님 청바지 워싱'}
+    {id: 'clean', area: '가슴팍 광장', ll: [37.5622, 126.9253], name: '클린걸', desc: '군더더기 없이 맑고 단정한 무드', count: '8.1k', members: ['muse', 'senior'], legacy: 'hood', mood: 'lime', wx: 0, wy: 0, ws: 170, tags: '클린걸 청순 힙 청순힙 걸리시 핀 안경 데일리 코케트'},
+    {id: 'office', area: '밑단 거리', ll: [37.4979, 127.0276], name: '오피스 코어', desc: '출근길에도 내 스타일을 놓치지 않는', count: '3.6k', members: ['work', 'muse'], legacy: 'work', mood: 'sky', wx: -235, wy: -150, ws: 128, tags: '오피스코어 일잘러 센스 출근 오피스 직장인 블레이저'},
+    {id: 'senior', area: '오른소매 언덕', ll: [37.5446, 127.0557], name: '에클레틱 그랜파', desc: '빈티지를 겹쳐 입는 취향 확실한 무드', count: '4.4k', members: ['senior', 'work'], legacy: 'scene_denim', mood: 'pink', wx: 215, wy: -185, ws: 138, tags: '에클레틱 그랜파 선배 옷잘입는 취향 데님 체인 캐주얼 레이어드'},
+    {id: 'minimal', area: '넥라인 마을', ll: [37.5342, 127.0017], name: '데뮤어 룩', desc: '조용하고 절제된 톤온톤 무드', count: '5.2k', members: ['senior', 'work'], legacy: 'knit', mood: 'sky', wx: -190, wy: 215, ws: 122, tags: '데뮤어 미니멀 심플 니트 데일리 깔끔 베이직 톤온톤'},
+    {id: 'vintage', area: '왼소매 시장', ll: [37.5719, 127.0165], name: '그래놀라 코어', desc: '자연 속에서도 편안한 아웃도어 감성', count: '2.9k', members: ['senior', 'muse'], legacy: 'denim', mood: 'pink', wx: 245, wy: 175, ws: 132, tags: '그래놀라 빈티지 레트로 데님 청바지 워싱 아웃도어'}
   ];
   const lookMeta = {
     'muse-afternoon': {legacy: 'hood', focus: '50% 25%', aspect: .62},
@@ -48,17 +48,17 @@
     'senior-books': {legacy: 'senior', focus: '50% 85%', aspect: .8}
   };
   const describe = {
-    knit: '가벼운 니트 한 벌. @muse가 데님과 함께 저장해 둔 옷.', denim: '캐주얼하게 입기 좋은 차콜 데님.', bag: '룩을 가볍게 바꿔주는 가방.',
-    shoes: '겨울 LOOK에 신기 좋은 부츠.', blazer: '센스 일잘러가 오래 보고 있는 재킷.'
+    knit: '가벼운 니트 한 벌. @muse가 데님과 함께 저장해 둔 옷.', denim: '캐주얼하게 입기 좋은 차콜 데님.', bag: 'OOTD를 가볍게 바꿔주는 가방.',
+    shoes: '겨울 LOOK에 신기 좋은 부츠.', blazer: '오피스 코어가 오래 보고 있는 재킷.'
   };
   const closetItems = {muse: ['knit', 'denim', 'shoes', 'bag'], senior: ['denim', 'bag', 'blazer', 'knit'], work: ['blazer', 'denim', 'bag', 'shoes']};
-  const folders = ['월급 받으면 살', '코디 참고', '청순힙코어', '장바구니 후보'];
+  const folders = ['월급 받으면 살', '코디 참고', '클린걸', '장바구니 후보'];
   const reasons = ['곧 살 거예요', '가격 내리면 살래요', '코디 참고용이에요', '사이즈가 걱정돼요', '그냥 예뻐서요'];
   const holdReasons = ['가격 내리면', '사이즈 확인', '후기 더 볼래요', '더 찾아볼래요'];
   const DAY = 864e5;
   const archives = [
     {date: '2026-11-18', title: '지금의 취향', photo: 'girl', source: '옷갈피에 저장', items: ['knit', 'denim']},
-    {date: '2024-05-09', title: '센스 일잘러', photo: 'work', source: '29CM 구매 기록', items: ['blazer', 'bag']},
+    {date: '2024-05-09', title: '오피스 코어', photo: 'work', source: '29CM 구매 기록', items: ['blazer', 'bag']},
     {date: '2022-09-17', title: '청순했던 때', photo: 'senior', source: '무신사 장바구니 기록', items: ['shoes', 'knit']}
   ];
   const personalColors = ['봄 웜', '여름 쿨', '가을 웜', '겨울 쿨', '뉴트럴'];
@@ -92,13 +92,13 @@
     if (!Array.isArray(saved)) return []; /* 가짜 데모 찜을 심지 않는다: 남의 옷장 옷에 내 이유가 붙어 보이는 문제 */
     const seen = new Set();
     if (store.raw('otgalpi.v3.demoPurged') !== '1') { store.set('otgalpi.v3.demoPurged', '1'); const demo = e => e && ((e.id === 'denim' && e.reason === '가격 내리면 살래요') || (e.id === 'knit' && e.reason === '그냥 예뻐서요')) && !e.note; const kept = saved.filter(e => !demo(e)); if (kept.length !== saved.length) store.set(KEYS.look, kept); return readLook(); }
-    return saved.flatMap(e => (!e || !W.item(e.id) || seen.has(e.id)) ? [] : (seen.add(e.id), [{id: e.id, folder: folders.includes(e.folder) ? e.folder : null, reason: reasons.includes(e.reason) ? e.reason : '', note: String(e.note || '').slice(0, 40), savedAt: Number(e.savedAt) || 0}]));
+    return saved.flatMap(e => (!e || !W.item(e.id) || seen.has(e.id)) ? [] : (seen.add(e.id), [{id: e.id, folder: folders.includes(e.folder) ? e.folder : null, reason: reasons.includes(e.reason) ? e.reason : '', note: String(e.note || '').slice(0, 40), savedAt: Number(e.savedAt) || 0, seenAt: Number(e.seenAt) || 0, reviewedAt: Number(e.reviewedAt) || 0}]));
   }
   const state = {
     route: {view: onboarded ? 'explore' : 'onboarding'}, benchMode: store.raw('otgalpi.v3.benchMode') === 'map' ? 'map' : 'cards', homeMode: store.raw('otgalpi.v3.home') === 'planet' ? 'planet' : 'map', history: [],
     explore: {level: 'universe', core: 'clean', person: null}, myTab: 'stash', seed: '', filter: '',
     look: readLook(), wardrobeMode: 'owned', wardrobeSlot: '', sheets: [], draft: null, step: 0, editing: false,
-    lookView: null, cal: {y: 2026, m: 10, sel: '2026-11-18'}
+    lookView: null, sTab: 'all', cal: {y: 2026, m: 10, sel: '2026-11-18'}
   };
   let session = null, toastTimer = 0, lastTap = {x: 200, y: 400};
   let looks = Array.isArray(store.get(KEYS.looks)) ? store.get(KEYS.looks) : [];
@@ -111,7 +111,22 @@
   const slotLabel = id => W.slots.find(s => s.id === id)?.label || '';
   const isSaved = id => state.look.some(e => e.id === id);
   const savedIds = () => state.look.map(e => e.id);
+  /* 입력칸 값 읽기: ion-input의 내부 input까지 확인하고 숫자만 뽑는다 */
+  const readNum = id => { const el = document.getElementById(id); if (!el) return 0; const inner = el.querySelector && el.querySelector('input'); const raw = (inner && inner.value !== '' ? inner.value : el.value) ?? ''; return Number(String(raw).replace(/[^\d.]/g, '')) || 0; };
   const saveLook = () => store.set(KEYS.look, state.look);
+  /* 담은 지 3개월 동안 열어보지 않으면 자동 정리 (14일 전부터 미리 알려 준다) */
+  const EXPIRE_MS = 90 * 864e5, WARN_MS = 14 * 864e5, SWEPT_KEY = 'otgalpi.v3.swept';
+  const lastSeen = e => e.seenAt || e.savedAt || 0;
+  const daysLeft = e => Math.max(0, Math.ceil((EXPIRE_MS - (Date.now() - lastSeen(e))) / 864e5));
+  const expiringSoon = () => state.look.filter(e => Date.now() - lastSeen(e) > EXPIRE_MS - WARN_MS);
+  function sweepExpired() {
+    const now = Date.now(); let changed = false;
+    state.look.forEach(e => { if (!e.savedAt) { e.savedAt = now; changed = true; } });
+    const gone = state.look.filter(e => now - lastSeen(e) > EXPIRE_MS);
+    if (gone.length) { state.look = state.look.filter(e => !gone.includes(e)); store.set(SWEPT_KEY, gone); changed = true; }
+    if (changed) saveLook();
+  }
+
   const icons = {
     explore: '<ellipse cx="12" cy="12" rx="10" ry="4.6" transform="rotate(-35 12 12)"/><circle cx="12" cy="12" r="2.2"/>',
     my: '<circle cx="12" cy="8.5" r="3.7"/><path d="M4.5 20c.8-4 3.6-6 7.5-6s6.7 2 7.5 6"/>',
@@ -243,7 +258,8 @@
     store.set(KEYS.bench, data);
     if (benchCount()) { // 따로 저장하지 않아도 내 LOOK에 자동으로 남는다
       const entry = {...data, id: session.lookId, updatedAt: Date.now()};
-      looks = [entry, ...looks.filter(l => l.id !== entry.id)].slice(0, 30); store.set(KEYS.looks, looks);
+      const sig = d => `${d.mode}|${d.personId || ''}|${JSON.stringify(d.mode === 'clone' ? d.original : d.slots)}`;
+      looks = [entry, ...looks.filter(l => l.id !== entry.id && !(sig(l) === sig(entry) && !l.decidedAt))].slice(0, 30); store.set(KEYS.looks, looks);
     }
   }
   let budget = {amount: 0, payday: 25, only: false, ...(store.get(KEYS.budget) || {})};
@@ -261,7 +277,7 @@
     lookItems().forEach(({slot, it}) => {
       if (owned(it)) return;
       if (it.sold) { const alt = alternativesFor(it, 4).find(c => !c.sold); if (alt) session.slots[slot] = alt.id; return; }
-      const bt = betterFor(it); if (bt && owned(bt)) { session.slots[slot] = bt.id; session.held.delete(it.id); return; }
+      /* 내 옷으로 자동 교체는 하지 않는다: 모든 OOTD에 같은 내 옷이 끼어 OOTD가 전부 똑같아 보인다 */
       if (left !== null) { if (it.price > left) session.held.add(it.id); else left -= it.price; }
     });
     persistSession();
@@ -269,6 +285,18 @@
   const ensureSession = () => session || (session = newSession());
   const benchCount = () => session ? Object.values(session.slots).filter(Boolean).length : 0;
   function autoSave() { /* 찜은 사용자가 직접 눌렀을 때만 남긴다 */ }
+  /* 담기 토글: 이미 담긴 옷을 다시 누르면 빠진다 */
+  const isPicked = id => !!(session && Object.values(session.slots).includes(id)) || state.look.some(e => e.id === id);
+  function unpickPiece(id) {
+    const it = W.item(id); if (!it) return;
+    if (session && session.slots[it.slot] === id) { session.slots[it.slot] = null; if (session.mode === 'mix') session.original[it.slot] = null; session.saved = false; persistSession(); }
+    state.look = state.look.filter(e => e.id !== id); saveLook();
+  }
+  function catchPiece(slot, card) {
+    const id = card?.dataset.id || pieceId(slot), it = W.item(id); if (!it) return;
+    if (isPicked(id)) { unpickPiece(id); toast('담은 옷에서 뺐어요'); } else { if (!owned(it) && !isSaved(id)) { state.look.push({id, folder: null, savedAt: Date.now()}); saveLook(); } pickPiece(id); toast(`${it.name} 담았어요`); }
+    buzz(8); render({keepScroll: true}); renderTabs();
+  }
   function pickPiece(id) {
     const it = W.item(id); if (!it) return false;
     ensureSession(); session.slots[it.slot] = id;
@@ -315,7 +343,7 @@
   }
 
   /* ── 헤더 · 탭 · 하단 바 ─────────────────── */
-  function lookName() { return state.lookView ? (W.outfits(state.lookView.personId)[state.lookView.index]?.name || '룩') : '룩'; }
+  function lookName() { return state.lookView ? (W.outfits(state.lookView.personId)[state.lookView.index]?.name || 'OOTD') : 'OOTD'; }
   function header() {
     const v = state.route.view, ex = state.explore;
     if (v === 'onboarding') return `<span class="brand">${BRAND}</span>${state.step < 3 ? `<button type="button" class="btn soft small" data-act="skipOnboarding">${state.editing ? '닫기' : '건너뛰기'}</button>` : '<span></span>'}`;
@@ -327,13 +355,27 @@
     const saveBtn = '<span></span>';
     return `${back ? iconBtn('back', '뒤로가기', v === 'bench' ? 'closeBench' : 'back', '', 'g') : '<span></span>'}<strong class="top-title">${esc(title)}</strong>${v === 'bench' ? saveBtn : '<span></span>'}`;
   }
+  /* 담은 옷 정리 제안: 품절 · 퍼스널 컬러 불일치 · 내 옷장에 비슷한 옷 · 같은 종류 중복 */
+  function tidyPlan() {
+    const ents = state.look.map(e => ({e, it: W.item(e.id)})).filter(x => x.it), cand = [];
+    ents.forEach(({it}) => {
+      if (it.sold) cand.push([0, it.id, '📦 품절이에요']);
+      else if (!owned(it) && W.similar(it.id).length) cand.push([1, it.id, '🔁 내 옷장에 비슷한 옷이 있어요']);
+      else if (!owned(it) && toneFit(it) === false) cand.push([2, it.id, '🎨 내 퍼스널 컬러와는 조금 달라요']);
+    });
+    const byKind = {}; ents.filter(x => !cand.some(c => c[1] === x.it.id) && !owned(x.it)).forEach(x => { (byKind[x.it.kind || x.it.slot] = byKind[x.it.kind || x.it.slot] || []).push(x); });
+    Object.values(byKind).forEach(g => { if (g.length > 1) g.sort((x, y) => (y.e.savedAt || 0) - (x.e.savedAt || 0)).slice(1).forEach(x => cand.push([3, x.it.id, '🔁 같은 종류가 여러 벌이에요'])); });
+    /* 정리 추천은 가장 확실한 것만, 많아도 3벌 (전부 빼라고 하지 않는다) */
+    const why = new Map(cand.sort((x, y) => x[0] - y[0]).slice(0, 3).map(c => [c[1], c[2]]));
+    return {ents, why};
+  }
   function renderTabs() {
     const v = state.route.view;
     const cur = ['look', 'explore'].includes(v) ? 'explore' : ['my', 'wardrobe', 'archive', 'fitmap'].includes(v) ? 'my' : v;
-    const names = {explore: '탐색', bench: '옷장', my: '기억'};
+    const names = {explore: '탐색', my: '옷장'};
     const n = benchCount();
     tabsEl.hidden = v === 'onboarding';
-    tabsEl.innerHTML = Object.entries(names).map(([id, label]) => `<button type="button" class="tab" data-act="tab" data-view="${id}" ${cur === id ? 'aria-current="page"' : ''} aria-label="${label}">${svg(id)}<span>${label}</span></button>`).join('');
+    tabsEl.innerHTML = Object.entries(names).map(([id, label]) => `<button type="button" class="tab" data-act="tab" data-view="${id}" ${cur === id ? 'aria-current="page"' : ''} aria-label="${label}">${svg(id === 'my' ? 'bench' : id)}<span>${label}</span>${id === 'my' && state.look.length ? `<i class="tbadge" aria-label="담은 옷 ${state.look.length}벌">${state.look.length > 99 ? '99+' : state.look.length}</i>` : ''}</button>`).join('');
   }
   function dockHtml() {
     const n = benchCount();
@@ -358,11 +400,12 @@
       <div class="mood-grid">${styleNames.map(n => { const t = moodTone[n]; return `<button type="button" class="mood" style="--a:${t[0]};--b:${t[1]};--c:${t[2]}" aria-pressed="${d.styles.includes(n)}" data-act="chip" data-name="styles" data-v="${n}" data-multi="1"><i class="orb" aria-hidden="true"></i><span class="mood-txt"><b>${n}</b><small>${t[3]}</small></span><span class="check">${svg('check')}</span></button>`; }).join('')}</div></div></div>`;
     if (s === 1) return `<div class="onb">${dots}<div class="step"><header class="head"><h1 class="hero-title">퍼스널 컬러가<br>뭐예요?</h1><p class="lead">모르면 넘어가도 돼요. 아는 만큼만 반영해요.</p></header>
       <div class="swatches" role="group" aria-label="퍼스널 컬러">${personalColors.map(c => `<button type="button" class="swatch" style="--c:${swatchColor[c]}" aria-pressed="${d.personalColor === c}" data-act="chip" data-name="personalColor" data-v="${c}"><i></i>${c}</button>`).join('')}</div></div></div>`;
-    return `<div class="onb">${dots}<div class="step"><header class="head"><h1 class="hero-title">체형이랑<br>키도 알려줘요</h1><p class="lead">핏이 더 잘 맞는 옷을 조용히 골라드려요. 이 기기에만 저장돼요.</p></header>
+    return `<div class="onb">${dots}<div class="step"><header class="head"><h1 class="hero-title">내 정보를<br>알려줘요</h1><p class="lead">핏이 더 잘 맞는 옷을 조용히 골라드려요. 이 기기에만 저장돼요.</p></header>
       <form id="profile-form" data-submit="saveProfile"><div class="group" style="margin-bottom:20px"><span class="label" id="lb-body" style="display:block;margin-bottom:10px">체형</span>
         <div class="chips" role="group" aria-labelledby="lb-body">${bodyShapes.map(b => `<button type="button" class="chip" aria-pressed="${d.bodyShape === b}" data-act="chip" data-name="bodyShape" data-v="${b}">${b}</button>`).join('')}</div></div>
         <div class="two"><label class="field"><span>키 (cm)</span><input class="input" type="number" name="height" min="50" max="280" step="0.1" inputmode="decimal" placeholder="입력 안 함" value="${d.height}" data-input="height"></label>
-        <label class="field"><span>몸무게 (kg)</span><input class="input" type="number" name="weight" min="15" max="500" step="0.1" inputmode="decimal" placeholder="입력 안 함" value="${d.weight}" data-input="weight"></label></div></form></div></div>`;
+        <label class="field"><span>몸무게 (kg)</span><input class="input" type="number" name="weight" min="15" max="500" step="0.1" inputmode="decimal" placeholder="입력 안 함" value="${d.weight}" data-input="weight"></label></div>
+        <label class="field" style="margin-top:16px"><span>이번 달 예산 (만원) · 넣으면 그 이하 옷만 보여요</span><input class="input" type="number" name="budget" min="0" max="10000" step="1" inputmode="numeric" placeholder="입력 안 함" value="${budget.amount ? budget.amount / 10000 : ''}"></label></form></div></div>`;
   }
   function onboardingBar() {
     const s = state.step;
@@ -373,7 +416,7 @@
 
   /* ── 탐색: 궤도 → 코어 → 옷장 ─────────────── */
   const uniTopHtml = () => `<div class="uni-top"><label class="search">${svg('search')}<input id="q" type="search" placeholder="어떤 무드나 옷을 찾아요?" autocomplete="off" enterkeyhint="search" aria-label="무드, 사람, 옷 검색"></label>
-          <div class="sugg" aria-label="추천 검색어">${['일잘러', '청순', '데님', '빈티지', '니트', '부츠'].map(q => `<button type="button" class="chip" data-act="suggest" data-q="${q}">${q}</button>`).join('')}</div></div>
+          <div class="sugg" aria-label="추천 검색어">${(() => { const rc = recentQ().slice(0, 4), rest = ['일잘러', '청순', '데님', '빈티지', '니트', '부츠'].filter(q => !rc.includes(q)); return [...rc.map(q => `<button type="button" class="chip recent" data-act="suggest" data-q="${esc(q)}">${esc(q)}</button>`), ...rest.map(q => `<button type="button" class="chip" data-act="suggest" data-q="${q}">${q}</button>`)].join(''); })()}</div></div>
         `;
   const segHtml = () => `<div class="mode-seg glass" role="group" aria-label="보기 방식"><button type="button" aria-pressed="${state.homeMode === 'map'}" data-act="homeMode" data-v="map">지도</button><button type="button" aria-pressed="${state.homeMode !== 'map'}" data-act="homeMode" data-v="planet">행성</button></div>`;
   const uniChipsHtml = (seg = true) => `${seg ? segHtml() : ''}<div class="uni-chips"><button type="button" class="past glass" data-act="go" data-view="archive" aria-label="지난 기록 보기"><i class="moon-ico" aria-hidden="true"></i><span>지난 기록</span></button></div>`;
@@ -405,9 +448,11 @@
     });
     return out.join('');
   }
+  /* 이 무드에 모인 사람들: 얼굴 5개가 겹쳐 보이고 옆에 인원수 */
+  const faces5 = c => { const i = cores.indexOf(c); return [0, 1, 2].map(k => `<i class="pfa">${coreImg(cores[(i + k) % cores.length])}</i>`).join(''); };
   function geoCard(c) {
-    const faces = c.members.slice(0, 3).map(pid => `<i class="gav">${personImg(people[pid], true)}</i>`).join('');
-    return `<button type="button" class="gcard ${state.geoSel === c.id ? 'on' : ''}" id="gc-${c.id}" data-act="zoomCore" data-core="${c.id}"><span class="gimg">${coreImg(c)}<em class="gtag">${esc(c.name)}</em><span class="gfaces">${faces}</span></span><b>${esc(c.desc)}</b><small>${c.count}명이 모았어요</small></button>`;
+    const faces = [0, 1, 2].map(k => `<i class="gav">${coreImg(cores[(cores.indexOf(c) + k) % cores.length])}</i>`).join('');
+    return `<button type="button" class="gcard ${state.geoSel === c.id ? 'on' : ''}" id="gc-${c.id}" data-act="zoomCore" data-core="${c.id}"><span class="gimg">${coreImg(c)}<em class="gtag">${esc(c.name)}</em>${follows.has(c.id) ? '<i class="gfol">팔로잉</i>' : ''}<span class="gfaces">${faces}</span></span><b>${esc(c.desc)}</b><small>${c.count}명이 모았어요</small></button>`;
   }
   function teeHome() {
     return `<div class="stage geo tee" data-level="universe" data-home="map"><div class="mapsc" id="teemap" aria-label="티셔츠 나라 지도 · 끌어서 둘러보고 사진을 누르면 들어가요"><div class="mapcv tcv"><i class="tblob b1"></i><i class="tblob b2"></i>
@@ -418,13 +463,14 @@
       ${uniTopHtml()}
       <div class="results" id="results" aria-live="polite"></div>
       <div class="geo-chips">${uniChipsHtml(false)}</div>
-      <section class="mapsheet" aria-label="무드 목록"><i class="grip" aria-hidden="true"></i><header><h3>티셔츠 나라 <small>무드 ${cores.length}</small></h3>${segHtml()}</header><div class="gcards" id="gcards">${cores.map(geoCard).join('')}</div></section></div>`;
+      <section class="mapsheet" aria-label="무드 목록"><i class="grip" aria-hidden="true"></i><header><h3>티셔츠 나라 <small>무드 ${cores.length}</small></h3>${segHtml()}</header><div class="gcards" id="gcards">${cores.slice().sort((x, y) => (follows.has(y.id) ? 1 : 0) - (follows.has(x.id) ? 1 : 0)).map(geoCard).join('')}</div></section></div>`;
   }
+  function centerGcard(id) { const el = $('gc-' + id), box = $('gcards'); if (!el || !box) return; const r = el.getBoundingClientRect(), b = box.getBoundingClientRect(); box.scrollTo({left: Math.max(0, box.scrollLeft + (r.left - b.left) - (box.clientWidth - r.width) / 2), behavior: RM ? 'auto' : 'smooth'}); }
   function selectGeo(id) {
     state.geoSel = id;
     document.querySelectorAll('.tp.main').forEach(e => e.classList.toggle('on', e.dataset.core === id));
     document.querySelectorAll('.gcard').forEach(e => e.classList.toggle('on', e.id === 'gc-' + id));
-    $('gc-' + id)?.scrollIntoView({inline: 'center', block: 'nearest', behavior: RM ? 'auto' : 'smooth'});
+    centerGcard(id); setDeskTitle(id);
     const sc = $('teemap'), t = TEE[id]; if (sc && t) sc.scrollTo({left: t[0] * .82 - sc.clientWidth / 2, top: (t[1] + 170) * .82 - 330, behavior: RM ? 'auto' : 'smooth'}); buzz(6);
   }
   function mountTee() {
@@ -453,35 +499,35 @@
     const ex = state.explore;
     if (ex.level === 'universe') {
       const cur = cores.find(c => c.id === ex.core) || cores[0];
-      return `<div class="stage geo" data-level="universe">
+      return `<div class="stage geo" data-level="universe" data-skin="${SKIN}">
         <div class="sp sp-neb" aria-hidden="true"><i class="n1"></i><i class="n2"></i><i class="n3"></i></div>
         <div class="sp sp-s1" id="s1" aria-hidden="true"></div><div class="sp sp-s2" id="s2" aria-hidden="true"></div><div class="sp sp-s3" id="s3" aria-hidden="true"></div>
-        <div class="field" id="field" role="group" aria-label="무드 우주 · 끌어서 둘러보고 행성을 누르면 들어가요">${cores.map((c, i) => `<button type="button" class="pl" data-i="${i}" style="--sz:${c.ws}px;--g:${['#b9c9dc', '#d4d2d4', '#c5d3ca', '#cdd0dc', '#d9d2cc'][i % 5]};--d:${(-i * 1.3).toFixed(1)}s" aria-label="${esc(c.name)} 무드"><span class="in"><span class="bob"><i class="ring"></i><span class="ball">${coreImg(c)}</span><i class="moon"></i></span><b class="pn">${esc(c.name)}</b></span></button>`).join('')}
+        <div class="field" id="field" role="group" aria-label="무드 우주 · 끌어서 둘러보고 행성을 누르면 들어가요">${cores.map((c, i) => `<button type="button" class="pl" data-i="${i}" style="--sz:${c.ws}px;--g:${['#b9c9dc', '#d1d1d6', '#c8d0d8', '#ced3dc', '#d1d1d6'][i % 5]};--d:${(-i * 1.3).toFixed(1)}s" aria-label="${esc(c.name)} 무드"><span class="in"><span class="bob"><i class="ring"></i><span class="ball">${coreImg(c)}</span><i class="moon"></i><span class="fold" aria-hidden="true"><i class="fc a">${coreImg(cores[(i + 1) % cores.length])}</i><i class="fc b">${coreImg(c)}</i><i class="fc c">${coreImg(cores[(i + 2) % cores.length])}</i><span class="ff"><small>*${esc(c.name)}</small><em>${c.count}</em><u>↗</u></span></span></span><b class="pn">${esc(c.name)}</b><span class="pf" aria-hidden="true">${faces5(c)}<em>${c.count}명</em></span></span></button>`).join('')}
           ${cores.map((c, i) => `<button type="button" class="ptr" data-i="${i}" tabindex="-1" aria-label="${esc(c.name)}(으)로 이동"><span class="ph2">${coreImg(c)}</span><i></i></button>`).join('')}</div>
         ${uniTopHtml()}
         <div class="results" id="results" aria-live="polite"></div>
         <p class="uhint" id="uhint">끌어서 둘러봐요</p>
+        <div class="desk-title" id="desk-title" data-core="${deskCore().id}" aria-hidden="true"><b>${EN_NAME[deskCore().id]}</b><em>${deskDate()}</em></div>
         <div class="geo-chips">${uniChipsHtml(false)}</div>
-        <section class="mapsheet" aria-label="무드 목록"><i class="grip" aria-hidden="true"></i><header><h3>지금 뜨는 무드 <small>${cores.length}</small></h3></header><div class="gcards" id="gcards">${cores.map(geoCard).join('')}</div></section></div>`;
+        <section class="mapsheet" aria-label="무드 목록"><i class="grip" aria-hidden="true"></i><header><h3>지금 뜨는 무드 <small>${cores.length}</small></h3></header><div class="gcards" id="gcards">${cores.slice().sort((x, y) => (follows.has(y.id) ? 1 : 0) - (follows.has(x.id) ? 1 : 0)).map(geoCard).join('')}</div></section></div>`;
     }
     if (ex.level === 'core') {
       const c = cores.find(x => x.id === ex.core);
       const allLooks = c.members.flatMap(pid => W.outfits(pid).map((o, i) => ({o, pid, i}))), looks = allLooks.filter(l => withinBudget(lookCost(l.o)));
       const pieces = [...new Set(looks.flatMap(l => Object.values(l.o.slots)))].slice(0, 8);
       return `<div class="page core-page">
-        <header class="core-head"><span class="core-ball">${coreImg(c)}</span><div><p class="eyebrow">무드</p><h1 class="page-title">${esc(c.name)}</h1><p class="lead">${esc(c.desc)}</p><span class="ccount2">${c.count}명이 모았어요</span></div></header>
-        <div class="section"><h3>이 무드를 입는 사람</h3></div>
-        <div class="people-row">${c.members.map(pid => `<button type="button" class="person" data-act="zoomPerson" data-person="${pid}"><span class="pimg">${personImg(people[pid], true)}</span><b>${esc(people[pid].label)}</b></button>`).join('')}</div>
-        <div class="section"><h3>룩</h3><span>${looks.length}개</span></div>
+        <header class="core-head"><span class="core-ball">${coreImg(c)}</span><div><p class="eyebrow">무드</p><h1 class="page-title">${esc(c.name)}</h1><p class="lead">${esc(c.desc)}</p><span class="ccount2">${c.count}명이 모았어요</span></div><button type="button" class="pill follow ${follows.has(c.id) ? 'on' : ''}" data-act="follow" data-id="${c.id}">${follows.has(c.id) ? '팔로잉' : '팔로우'}</button></header>
+        <div class="section"><h3>OOTD</h3><span>${looks.length}개</span></div>
         <div class="look-grid">${looks.map(({o, pid, i}) => `<button type="button" class="lk" data-act="openLook" data-look="${o.id}" data-person="${pid}" data-i="${i}"><span class="photo" style="aspect-ratio:${clamp(lookMeta[o.id].aspect, .62, 1)}">${sceneImg(o.id)}</span><b>${esc(o.name)}</b><small>${esc(people[pid].label)}</small></button>`).join('')}</div>
-        <div class="section"><h3>이 룩에 자주 나오는 옷</h3><span>눌러서 자세히</span></div>
+        <div class="section"><h3>이 OOTD에 자주 나오는 옷</h3><span>눌러서 자세히</span></div>
         <div class="piece-row">${pieces.map(id => { const it = W.item(id); return `<button type="button" class="pc2" data-act="product" data-id="${id}"><span class="photo">${visual(it)}</span><b>${esc(it.name)}</b><small>${it.sold ? '품절' : won(it.price)}</small></button>`; }).join('')}</div></div>`;
     }
     const p = people[ex.person], ids = closetItems[p.id].filter(id => { const it = W.item(id); return it && !it.sold; });
     return `<div class="page ucl"><header class="uhead"><span class="av">${personImg(p, true)}</span><div><h1>${esc(p.label)}</h1><p>${esc(p.description)}</p></div></header>
+      <button type="button" class="btn primary block" style="margin:4px 0 6px" data-act="mixCloset" data-person="${p.id}">${svg('shuffle')}<span>이 옷장으로 코디해 보기</span></button>
       <div class="section"><h3>옷장</h3><span>${ids.length}</span></div>
       <div class="mason">${ids.map(id => { const it = W.item(id); return `<button type="button" class="mi" data-act="product" data-id="${id}"><span class="photo">${visual(it)}</span><b>${esc(it.name)}</b><small>${owned(it) ? '내 옷' : won(it.price)}</small></button>`; }).join('')}</div>
-      <div class="section"><h3>룩</h3><span>${W.outfits(p.id).length}</span></div>
+      <div class="section"><h3>OOTD</h3><span>${W.outfits(p.id).length}</span></div>
       <div class="look-grid">${W.outfits(p.id).map((o, i) => `<button type="button" class="lk" data-act="openLook" data-look="${o.id}" data-person="${p.id}" data-i="${i}"><span class="photo" style="aspect-ratio:${clamp(lookMeta[o.id].aspect, .62, 1)}">${sceneImg(o.id)}</span><b>${esc(o.name)}</b></button>`).join('')}</div></div>`;
   }
   const owned = it => W.owned().includes(it.id);
@@ -503,7 +549,7 @@
     mutate(); state.enter = dir; render({noScroll: true});
   }
 
-  /* ── 룩 보기 (분해 → 캐치) ─────────────────── */
+  /* ── OOTD 보기 (분해 → 캐치) ─────────────────── */
   function currentLook() { const lv = state.lookView; return lv ? W.outfits(lv.personId)[lv.index] : null; }
   function pieceId(slot) { const lv = state.lookView, o = currentLook(); return lv?.over[slot] || o.slots[slot]; }
   function pieceCard(slot) {
@@ -523,16 +569,19 @@
     const items = W.slots.map(sl => W.item(pieceId(sl.id))).filter(Boolean);
     return `<div class="page lookp">
       <div class="scene" id="scene">${sceneImg(o.id)}<span class="glare"></span></div>
-      <button type="button" class="byline" data-act="openCloset" data-person="${p.id}"><span class="photo">${personImg(p, true)}</span><b>${esc(p.label)}</b><i>${svg('chevR')}</i></button>
+      ${(() => { const prev = state.history[state.history.length - 1], fromCloset = prev && prev.explore && prev.explore.level === 'person' && prev.explore.person === p.id; return fromCloset ? `<div class="byline static"><span class="photo">${personImg(p, true)}</span><b>${esc(p.label)}</b></div>` : `<button type="button" class="byline" data-act="openCloset" data-person="${p.id}"><span class="photo">${personImg(p, true)}</span><b>${esc(p.label)}</b><i>${svg('chevR')}</i></button>`; })()}
       <h2 class="look-h">${esc(o.name)}</h2>
       <div class="tiles4" id="pieces">${items.map(it => `<button type="button" class="t4" data-act="product" data-id="${it.id}"><span class="photo">${visual(it)}</span><b>${esc(it.kind || it.name)}</b><small>${owned(it) ? '내 옷' : it.sold ? '품절' : won(it.price)}</small></button>`).join('')}</div>
-      <div class="cta-fix"><button type="button" class="btn primary block" data-act="catchAll">내 옷으로 입어보기</button></div>
+      <div class="cta-fix"><button type="button" class="btn primary block" data-act="catchAll">이 OOTD 전부 담기</button></div>
     </div>`;
   }
   function catchAll() {
     const o = currentLook(), lv = state.lookView, slots = {...o.slots, ...lv.over};
     session = newSession({slots: {...emptySlots(), ...slots}, original: {...emptySlots(), ...o.slots}, name: o.name, mode: 'clone', personId: lv.personId});
-    persistSession(); buzz(10); openPlan();
+    persistSession(); buzz(10);
+    const fresh = Object.values(slots).map(id => W.item(id)).filter(it => it && !owned(it) && !isSaved(it.id));
+    fresh.forEach(it => state.look.push({id: it.id, folder: null, savedAt: Date.now(), reason: '', note: ''})); saveLook(); renderTabs();
+    toast(fresh.length ? `${fresh.length}벌을 옷장에 담았어요` : '이미 모두 담겨 있어요');
   }
   function openPlan() { autoPlan(); tab('bench'); setTimeout(() => openSheet('check'), RM ? 0 : 320); }
   function mountLook() {
@@ -581,15 +630,14 @@
   /* ── MY: 피드 / 옷장·찜 ──────────────────── */
   function myInfo() {
     const chips = [profile.personalColor, profile.bodyShape, ...profile.styles.slice(0, 2), profile.height ? `${profile.height}cm` : ''].filter(Boolean);
-    return `<div class="my-top"><div><h1 class="page-title">기억</h1>${chips.length ? `<div class="me-chips">${chips.map(c => `<span>${esc(c)}</span>`).join('')}</div>` : '<p class="lead">내 정보를 알려주면 피드와 제안이 더 잘 맞아요.</p>'}</div>
-      <div class="my-btns"><button type="button" class="btn soft small" data-act="editProfile">${chips.length ? '내 정보' : '내 정보 입력'}</button></div></div>`;
+    return `<div class="my-top"><div><h1 class="page-title">옷장</h1>${chips.length ? `<div class="me-chips">${chips.map(c => `<span>${esc(c)}</span>`).join('')}</div>` : '<p class="lead">내 옷과 담아 둔 옷을 한곳에서 봐요.</p>'}</div></div>`;
   }
   function viewMy() {
     const seg = `<div class="seg glass" role="group" aria-label="MY 보기"><button type="button" aria-pressed="${state.myTab === 'stash'}" data-act="myTab" data-tab="stash">기억</button><button type="button" aria-pressed="${state.myTab === 'feed'}" data-act="myTab" data-tab="feed">취향 피드</button></div>`;
-    if (state.myTab === 'stash') return `<div class="page">${myInfo()}${seg}${viewStash()}</div>`;
+    if (state.myTab === 'stash') return `<div class="page">${myInfo()}${viewStash()}</div>`;
     const seeds = mine().slice(0, 12);
     return `<div class="page">${myInfo()}${seg}
-      <p class="caption" style="margin:14px 2px 0">내가 찜한 옷 · 가진 옷을 누르면 그 옷이 들어간 룩이 위로 올라와요. 카드를 꾹 누르면 바로 담겨요.</p>
+      <p class="caption" style="margin:14px 2px 0">내가 찜한 옷 · 가진 옷을 누르면 그 옷이 들어간 OOTD가 위로 올라와요. 카드를 꾹 누르면 바로 담겨요.</p>
       <div class="seeds" role="group" aria-label="피드 기준 옷"><button type="button" class="seed" aria-pressed="${state.seed === ''}" data-act="seed" data-id=""><span class="photo" style="display:grid;place-items:center;background:var(--ink);color:#fff;font-weight:800;font-size:12px">전체</span><span class="n">모두</span></button>
         ${seeds.map(it => `<button type="button" class="seed" aria-pressed="${state.seed === it.id}" data-act="seed" data-id="${it.id}" aria-label="${esc(it.name)} 기준으로 보기"><span class="photo">${visual(it)}</span><span class="n">${esc(it.kind || it.name)}</span></button>`).join('')}</div>
       ${todayCard()}<div class="feed" id="feed">${feedCards().map(cardHtml).join('')}</div></div>`;
@@ -645,15 +693,82 @@
     const it = W.item(e.id); if (!it || owned(it)) return '';
     return `<button type="button" class="entry" data-act="product" data-id="${e.id}">${estack([e.id])}<div><small>${fmtDate(e.savedAt)}, 찜</small><b>${esc(it.name)}</b><span>${esc([e.reason, e.note].filter(Boolean).join(' · ') || '찜해 뒀어요')}${it.sold ? ' · 품절이에요' : ''}</span></div></button>`;
   }
+  /* 실제 옷장처럼: 옷걸이 봉에 걸린 상의·하의, 선반 위의 신발·가방 */
+  function wardrobeHtml(items) {
+    const hook = '<svg viewBox="0 0 44 22" aria-hidden="true"><path d="M22 3.5a3 3 0 1 1 3 3L22 9 4 19h36L22 9"/></svg>';
+    const capOn = budget.only && budget.amount > 0, wishAll = state.look.map(e => ({e, it: W.item(e.id)})).filter(x => x.it && !owned(x.it)), wish = wishAll.filter(x => !capOn || x.it.price <= budget.amount).sort((x, y) => (y.e.savedAt || 0) - (x.e.savedAt || 0));
+    const all = wish.map(({e, it}) => ({it, mine: false, e}));
+    const piece = (x, cls) => { const em = !x.mine && (EMOJI.find(([, lb]) => lb === x.e.reason) || [])[0], soon = !x.mine && daysLeft(x.e) <= 14; return `<button type="button" class="${cls}" data-act="product" data-id="${x.it.id}" aria-label="${esc(x.it.name)}">${cls === 'hg' ? hook : ''}<span class="photo">${visual(x.it)}${em ? `<i class="rx">${em}</i>` : ''}${soon ? `<i class="soon">D-${daysLeft(x.e)}</i>` : ''}</span></button>`; };
+    const hang = all.filter(x => x.it.slot === 'top' || x.it.slot === 'bottom'), shelf = all.filter(x => x.it.slot !== 'top' && x.it.slot !== 'bottom');
+    return `<section class="wardrobe" aria-label="옷장"><div class="wr-top"><h3>옷장 <small>${all.length}벌</small></h3><button type="button" class="mixbtn" data-act="mix">${svg('shuffle')}<span>코디하기</span></button></div>
+      
+      <p class="sec-note">담아 둔 옷이에요. 누르면 사기 전에 확인할 수 있어요.${wishAll.length ? ' <button type="button" class="link" data-act="sheet" data-type="tidy">정리하기</button>' : ''}</p>
+      ${capOn ? `<p class="sec-note">예산 ${budget.amount / 10000}만원 이하만 보여요${wishAll.length > wish.length ? ` · ${wishAll.length - wish.length}벌은 가려 뒀어요` : ''}. 내 정보에서 바꿀 수 있어요.</p>` : ''}
+      <div class="wr-cab"><div class="wr-rail"><i class="rod" aria-hidden="true"></i><div class="wr-hang">${hang.map(x => piece(x, 'hg')).join('')}</div></div>
+      <div class="wr-shelf"><div class="wr-things">${shelf.map(x => piece(x, 'st')).join('')}</div><i class="plank" aria-hidden="true"></i></div></div>
+      <button type="button" class="week-cta" data-act="sheet" data-type="week"><b>일주일 OOTD를 올려 보세요</b><small>AI가 내 추구미를 분석하고, 팔로우할 추구미를 추천해요</small><i aria-hidden="true">${svg('chevR')}</i></button></section>`;
+  }
+  /* 담아 둔 옷을 내 옷과 어떻게 입을지: 보완되는 칸의 내 옷 중 잘 어울리는 것 */
+  const NEUTRAL = ['블랙', '화이트', '아이보리', '그레이', '차콜', '네이비', '베이지', '크림', '브라운'];
+  function pairFor(it) {
+    const want = {top: ['bottom', 'shoes'], bottom: ['top', 'shoes'], shoes: ['top', 'bottom'], bag: ['top', 'bottom']}[it.slot] || ['top', 'bottom'];
+    const mine = W.owned().map(id => W.item(id)).filter(Boolean);
+    return want.map(sl => mine.filter(m => m.slot === sl).map(m => ({m, v: (NEUTRAL.includes(m.color) ? 2 : 0) + (m.color === it.color ? 1 : 0) + (toneFit(m) === true ? 1 : 0)})).sort((x, y) => y.v - x.v)[0]?.m).filter(Boolean);
+  }
+  /* 살까 말까 계산: 옷마다 결론 종류(kind)와 이유 칩 */
+  function holdRows() {
+    return state.look.map(e => ({e, it: W.item(e.id)})).filter(x => x.it && !owned(x.it)).map(({e, it}) => {
+      const chips = []; let kind = 'fresh', drop = 0;
+      if (it.sold) { chips.push(['bad', '품절이에요']); kind = 'sold'; }
+      else if (hash(it.id) % 3 === 0) { drop = Math.round(it.price * .08 / 100) * 100; chips.push(['good', `${won(drop)} 내려갔어요`]); kind = 'drop'; }
+      if (!it.sold && W.similar(it.id).length) { chips.push(['warn', '내 옷장에 비슷한 옷이 있어요']); if (kind === 'fresh') kind = 'dup'; }
+      if (toneFit(it) === false) { chips.push(['warn', '내 퍼스널 컬러와 안 맞아요']); if (kind === 'fresh') kind = 'tone'; }
+      if (kind === 'fresh' && !it.sold && pairFor(it).length) kind = 'pair';
+      const em = (EMOJI.find(([, lb]) => lb === e.reason) || [])[0];
+      return {e, it, chips, em, kind, drop};
+    });
+  }
+  /* 아무 생각 없이 도움받기: 오늘 확인할 옷 한 벌, 결론을 먼저 말하고 버튼 둘 중 하나만 누르면 끝 */
+  function todayHtml() {
+    const order = {sold: 0, drop: 1, dup: 2, tone: 3, pair: 4}, week = 7 * 864e5;
+    const all = holdRows().filter(r => order[r.kind] !== undefined);
+    const todo = all.filter(r => !r.e.reviewedAt || Date.now() - r.e.reviewedAt > week).sort((x, y) => order[x.kind] - order[y.kind]);
+    if (!all.length) return '';
+    if (!todo.length) return '<section class="ask done"><b>오늘 확인할 옷을 다 봤어요 ✓</b><p>새로 알려 드릴 게 생기면 여기에 보여 드려요.</p></section>';
+    const r = todo[0], it = r.it, sim = W.similar(it.id)[0], simName = sim && W.item(sim) ? W.item(sim).name : '';
+    const say = {
+      sold: ['품절이에요', '비슷한 옷을 찾아 드릴까요?', ['similar', '비슷한 옷 보기'], ['remove', '빼기']],
+      drop: ['가격이 내려갔어요', `${won(it.price)}에서 ${won(r.drop)} 내려갔어요. 지금 보러 갈까요?`, ['buy', '보러 가기'], ['later', '나중에']],
+      dup: ['이미 비슷한 옷이 있어요', `${simName ? `내 옷장의 ‘${simName}’과` : '내 옷장의 옷과'} 겹쳐요. 빼도 괜찮아 보여요.`, ['remove', '빼기'], ['keep', '그래도 둘게요']],
+      pair: ['내 옷과 잘 어울려요', `내 ${pairFor(it).map(m => m.name.replace(/^내 /, '')).join(', ')}와(과) 같이 입어 보세요.`, ['pair', '코디 보기'], ['later', '다음']],
+      tone: ['퍼스널 컬러와 안 맞아요', `${profile.personalColor || '내 톤'}엔 ${it.color || '이 색'}${eun(it.color || '색')} 한 톤 튀어요. 빼도 괜찮아 보여요.`, ['remove', '빼기'], ['keep', '그래도 둘게요']]
+    }[r.kind];
+    return `<section class="ask" aria-label="오늘 확인할 옷"><header><small>오늘 확인할 옷</small><span>${todo.length}벌 남았어요</span></header>
+      <div class="ask-body"><span class="photo">${visual(it)}</span><div><b>${say[0]}</b><p>${esc(it.name)}</p><small>${say[1]}</small></div></div>
+      <div class="ask-acts"><button type="button" class="btn primary" data-act="holdDo" data-do="${say[2][0]}" data-id="${it.id}">${say[2][1]}</button><button type="button" class="btn soft" data-act="holdDo" data-do="${say[3][0]}" data-id="${it.id}">${say[3][1]}</button></div></section>`;
+  }
+  function holdHtml() {
+    const ago2 = t => { const d = Math.floor((Date.now() - (t || Date.now())) / 864e5); return d <= 0 ? '오늘 담았어요' : `${d}일 전에 담았어요`; };
+    const rows = holdRows().map(r => ({...r, rank: r.chips.length ? 0 : 1})).sort((x, y) => x.rank - y.rank || (y.e.savedAt || 0) - (x.e.savedAt || 0)).slice(0, 4);
+    if (!rows.length) return '';
+    return `<div class="section"><h3>살까 말까</h3><span>${rows.filter(r => r.chips.length).length}벌 확인</span></div>
+      <p class="sec-note">담아 둔 옷 중에 지금 확인해 볼 만한 옷이에요.</p>
+      <ul class="hold-list">${rows.map(({e, it, chips, em}) => `<li><button type="button" class="hold" data-act="product" data-id="${it.id}"><span class="photo">${visual(it)}${em ? `<i class="rx">${em}</i>` : ''}</span><span class="ht"><b>${esc(it.name)}</b><small>${it.sold ? '품절' : won(it.price)} · ${ago2(e.savedAt)}</small>${chips.length ? `<span class="hc">${chips.map(([k, t]) => `<i class="${k}">${t}</i>`).join('')}</span>` : '<span class="hc"><i>변동 없어요</i></span>'}</span><i class="hgo" aria-hidden="true">${svg('chevR')}</i></button></li>`).join('')}</ul>`;
+  }
   function viewStash() {
     const ownedItems = W.owned().map(id => W.item(id)).filter(Boolean);
-    const entries = [...looks.map(l => ({t: l.decidedAt || l.savedAt || 0, html: lookEntry(l)})), ...state.look.map(e => ({t: e.savedAt || 0, html: saveEntry(e)}))].filter(x => x.html).sort((a, b) => b.t - a.t);
-    return `${revisitHtml()}
-      <div class="tl">${entries.length ? entries.map(x => x.html).join('') : '<div class="empty"><p>아직 기억이 없어요.<br>탐색에서 LOOK을 가져오면 여기에 쌓여요.</p></div>'}</div>
-      <div class="section"><h3>내 옷장</h3><span>${ownedItems.length}벌</span></div>
-      <div class="seeds" style="margin-top:-4px">${ownedItems.slice(0, 8).map(it => `<button type="button" class="seed" data-act="product" data-id="${it.id}" aria-label="${esc(it.name)}"><span class="photo">${visual(it)}</span><span class="n">${esc(it.kind || it.name)}</span></button>`).join('')}</div>
-      <button type="button" class="btn secondary block" data-act="go" data-view="wardrobe">${svg('closet')}내 옷장 관리 · 옷 등록</button>
-      <button type="button" class="stack-btn glass" style="margin-top:22px;padding:16px;border-radius:26px;text-align:left" data-act="go" data-view="archive"><span class="stack-title" style="margin:0">지난 기록 보기</span><span class="stack-sub">날짜별로 모아 둔 예시 기록</span></button>`;
+    const lookList = looks.filter(l => Object.values(l.slots || {}).some(id => id && W.item(id))).sort((x, y) => (y.decidedAt || y.savedAt || 0) - (x.decidedAt || x.savedAt || 0));
+    const cards = lookList.map((l, i) => {
+      const o = l.personId ? W.outfits(l.personId).find(x => x.name === l.name) : null, origin = people[l.personId];
+      const its = Object.values(l.slots || {}).filter(id => id && W.item(id)).map(id => W.item(id)).slice(0, 4);
+      const photo = o ? sceneImg(o.id) : `<span class="mem-fallback">${its[0] ? visual(its[0]) : ''}</span>`;
+      return `<button type="button" class="mem" data-act="openLookRec" data-id="${l.id}" aria-label="${esc(l.name || '내 코디')} 열기"><span class="mem-img">${photo}</span><span class="mem-count">${i + 1} / ${lookList.length}</span><span class="mem-meta"><small>${fmtDate(l.decidedAt || l.savedAt)}${l.decidedAt ? ' · 정함' : ''}</small><b>${esc(l.name || '내 코디')}</b><em>${origin ? esc(origin.label) + '의 OOTD' : '내가 만든 코디'}</em><span class="mem-th">${its.map(it => `<i>${visual(it)}</i>`).join('')}</span></span></button>`;
+    });
+    const saved = state.look.map(e => ({e, it: W.item(e.id)})).filter(x => x.it).sort((x, y) => (y.e.savedAt || 0) - (x.e.savedAt || 0));
+    const grid = saved.map(({e, it}) => { const em = (EMOJI.find(([, lb]) => lb === e.reason) || [])[0], soon = daysLeft(e) <= 14; return `<button type="button" class="mem-item" data-act="product" data-id="${it.id}"><span class="photo">${visual(it)}${em ? `<i class="rx">${em}</i>` : ''}${soon ? `<i class="soon">D-${daysLeft(e)}</i>` : ''}</span><b>${esc(it.name)}</b><small>${it.sold ? '품절' : won(it.price)}</small></button>`; });
+    return `${todayHtml()}
+      ${wardrobeHtml(ownedItems)}
+      <button type="button" class="link center" style="margin:20px auto 8px;display:block" data-act="editProfile">내 정보 바꾸기</button>`;
   }
   function itemCard(id, caption) {
     const it = W.item(id);
@@ -692,7 +807,7 @@
     state.look.forEach(e => { const it = W.item(e.id); if (it && !owned(it) && !it.sold && ['가격 내리면 살래요', '사이즈가 걱정돼요'].includes(e.reason)) out.push(it); });
     const it = out[0]; if (!it) return '';
     const msg = hash(it.id) % 2 ? `${won(Math.round(it.price * .9 / 100) * 100)}으로 내려갔어요` : '비슷한 체형 후기가 3개 늘었어요';
-    return `<section class="revisit"><span class="photo">${visual(it)}</span><div><b>다시 볼 때가 됐어요</b><small>${esc(it.name)} · ${msg} <i>(예시)</i></small></div><button type="button" class="btn dark small" data-act="product" data-id="${it.id}">다시 정하기</button></section>`;
+    return `<section class="revisit"><span class="photo">${visual(it)}</span><div><b>담아 둔 옷에 소식이 있어요</b><small>${esc(it.name)} · ${msg}</small></div><button type="button" class="btn dark small" data-act="product" data-id="${it.id}">확인하기</button></section>`;
   }
   function slot2({slot, it}) {
     const mine = owned(it), later = session.held.has(it.id) && !mine && !it.sold, tip = tipOf(it);
@@ -719,6 +834,13 @@
     const cells = its.slice(0, 4).map(i => `<span class="photo">${visual(i)}</span>`).join('');
     return `<button type="button" class="fold" data-act="openLookRec" data-id="${l.id}" aria-label="${esc(l.name || '내 갈피')} 폴더 열기"><span class="fbody">${cells}</span>
       <b>${esc(l.name || '내 갈피')}</b><small>${origin ? esc(origin.label) + '의 LOOK' : '내가 만든 조합'} · 내 옷 ${mine}/${its.length}</small>${l.decidedAt ? '<i class="fstate">정했어요</i>' : ''}</button>`;
+  }
+  /* 사기 전 확인: 사이즈 후기와 "이미 비슷한 옷 있음"을 옷마다 한 줄로 */
+  function checkLine(it) {
+    if (owned(it) || it.sold) return '';
+    const info = infoOf(it), dup = W.similar(it.id).length;
+    if (!info && !dup) return '';
+    return `<span class="chk">${info ? `<i>${esc(info.fit)}</i><i>${esc(info.review)}</i>` : ''}${dup ? '<i class="warn">내 옷장에 비슷한 옷이 있어요</i>' : ''}</span>`;
   }
   function tipOf(it) {
     if (!hasProfile() || owned(it) || it.sold) return null;
@@ -751,27 +873,27 @@
     return {list, edges, idx, hubs};
   }
   function lookCard(l) {
+    if (!l.name && l.personId) { const src = W.outfits(l.personId).find(o => JSON.stringify(Object.values(o.slots)) === JSON.stringify(Object.values(l.original || {}).filter(Boolean))) || W.outfits(l.personId).find(o => Object.values(o.slots).some(id => Object.values(l.slots || {}).includes(id))); if (src) l = {...l, name: src.name}; }
     const its = Object.values(l.slots || {}).filter(id => id && W.item(id)).map(id => W.item(id)).slice(0, 4);
     if (!its.length) return '';
-    const P = [[58, 20], [86, 44], [60, 78], [90, 80]], origin = people[l.personId], mine = its.filter(owned).length;
-    const lines = its.map((_, i) => `<line x1="22" y1="50" x2="${P[i][0]}" y2="${P[i][1]}"/>`).join('');
-    const th = its.map((it, i) => `<span class="lcth ${owned(it) ? 'mine' : ''}" style="left:${P[i][0]}%;top:${P[i][1]}%">${visual(it)}</span>`).join('');
-    return `<button type="button" class="lcard" data-act="openLookRec" data-id="${l.id}" aria-label="${esc(l.name || '내 룩')} 열기"><span class="lc-t"><b>${esc(l.name || '내 룩')}</b><small>${origin ? esc(origin.label) + '의 룩' : '내가 만든 조합'}</small><span class="lc-tags"><i>내 옷 ${mine}/${its.length}</i>${l.decidedAt ? '<i class="ok">정했어요</i>' : ''}</span></span>
-      <span class="lc-g"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg><i class="lc-h"></i>${th}</span></button>`;
+    const origin = people[l.personId], mine = its.filter(owned).length;
+    const th = its.map(it => `<span class="lcth ${owned(it) ? 'mine' : ''}">${visual(it)}${owned(it) ? '<em>내 옷</em>' : ''}</span>`).join('');
+    return `<button type="button" class="lcard" data-act="openLookRec" data-id="${l.id}" aria-label="${esc(l.name || '내 OOTD')} 열기"><span class="lc-t"><b>${esc(l.name || '내 OOTD')}</b><small>${origin ? esc(origin.label) + '의 OOTD' : '내가 만든 조합'}${mine ? ` · ${mine}벌은 내 옷` : ''}</small></span>
+      <span class="lc-row">${th}</span></button>`;
   }
   function viewBench() {
     const hubsAll = looks.filter(l => Object.values(l.slots || {}).some(id => id && W.item(id))), mode = state.benchMode;
     const seg = `<div class="bseg" role="group" aria-label="보기 방식"><button type="button" aria-pressed="${mode === 'cards'}" data-act="benchMode" data-v="cards">카드</button><button type="button" aria-pressed="${mode === 'map'}" data-act="benchMode" data-v="map">지도</button></div>`;
-    const head = `<header class="ghead"><div><h1 class="page-title">옷장</h1><p class="lead">${hubsAll.length ? '룩을 누르면 내 옷으로 입어볼 수 있어요' : '탐색에서 룩을 가져오면 내 옷과 이어져요'}</p></div><button type="button" class="mixbtn" data-act="mix" aria-label="믹스">${svg('shuffle')}<span>믹스</span></button></header>${seg}`;
+    const head = `<header class="ghead"><div><h1 class="page-title">옷장</h1><p class="lead">${hubsAll.length ? 'OOTD를 누르면 내 옷으로 입어볼 수 있어요' : '탐색에서 OOTD를 가져오면 내 옷과 이어져요'}</p></div><button type="button" class="mixbtn" data-act="mix" aria-label="코디하기">${svg('shuffle')}<span>코디하기</span></button></header>${(store.get(SWEPT_KEY) || []).length ? `<div class="swept"><span>3개월 동안 안 본 옷 <b>${store.get(SWEPT_KEY).length}벌</b>을 정리했어요</span><span><button type="button" class="link" data-act="sweptUndo">되돌리기</button><button type="button" class="link" data-act="sweptOk">확인</button></span></div>` : ''}${state.look.length ? `<button type="button" class="tidy-row" data-act="sheet" data-type="tidy"><span>담은 옷 <b>${state.look.length}</b>벌</span><span class="tidy-go ${expiringSoon().length ? 'warn' : ''}">${expiringSoon().length ? expiringSoon().length + '벌 곧 사라져요' : '정리하기'} ${svg('chevR')}</span></button>` : ''}`;
     const empty = hubsAll.length ? '' : '<div class="cta-stack"><button type="button" class="btn primary block" data-act="tab" data-view="explore">탐색하러 가기</button></div>';
     if (mode === 'map') {
       const {list, edges, idx} = mapGraph(), pos = n => `left:${(n.x / 390 * 100).toFixed(2)}%;top:${(n.y / 500 * 100).toFixed(2)}%`;
       const lines = edges.map(([x, y, t]) => { const a = list[idx.get(x)], b = list[idx.get(y)]; return `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" class="${t}"/>`; }).join('');
       const nodesHtml = list.map(n => {
-        if (n.kind === 'hub') return `<button type="button" class="gh" style="${pos(n)}" data-act="openLookRec" data-id="${n.look.id}" aria-label="${esc(n.look.name || '내 룩')} 열기"><i></i><span>${esc((n.look.name || '내 룩').slice(0, 9))}</span></button>`;
+        if (n.kind === 'hub') return `<button type="button" class="gh" style="${pos(n)}" data-act="openLookRec" data-id="${n.look.id}" aria-label="${esc(n.look.name || '내 OOTD')} 열기"><i></i><span>${esc((n.look.name || '내 OOTD').slice(0, 9))}</span></button>`;
         const it = W.item(n.id); return `<button type="button" class="gn ${n.mine ? 'mine' : 'ghost'}" style="${pos(n)};--r:${(hash(n.id) % 15) - 7}deg" data-act="product" data-id="${n.id}" aria-label="${esc(it.name)}${n.mine ? ' · 내 옷' : ''}"><span class="photo">${visual(it)}</span></button>`;
       }).join('');
-      return `<div class="page gmap-page">${head}<div class="gmap" role="group" aria-label="내 옷과 룩의 관계"><svg viewBox="0 0 390 500" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${nodesHtml}</div>${empty}${revisitHtml()}</div>`;
+      return `<div class="page gmap-page">${head}<div class="gmap" role="group" aria-label="내 옷과 OOTD의 관계"><svg viewBox="0 0 390 500" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${nodesHtml}</div>${empty}${revisitHtml()}</div>`;
     }
     const mineItems = W.owned().map(id => W.item(id)).filter(Boolean);
     return `<div class="page gmap-page">${head}<div class="lcards">${hubsAll.map(lookCard).join('')}</div>${empty}
@@ -784,7 +906,7 @@
     return `<div class="buybar two"><div class="bb-sum"><small>너를 위한 총액 · ${msg}</small><b class="num">${won(purchase)}</b></div><button type="button" class="btn primary" data-act="sheet" data-type="check">이대로 할게요</button></div>`;
   }
   function repaintBench(focusKey) {
-    if (state.route.view !== 'bench') return;
+    if (state.route.view !== 'bench' && state.route.view !== 'my') return;
     render({keepScroll: true});
     if (focusKey) {
       const el = document.querySelector(`[data-focus="${focusKey}"]`);
@@ -864,7 +986,54 @@
       <div style="margin-top:16px">${items.length ? `<div class="grid2">${items.map(card).join('')}</div>` : '<div class="empty glass"><p>이 종류에 등록한 옷이 없어요.</p></div>'}</div>
 </div>`;
   }
+  /* 지난 기록: 연도 휠 · 월 휠, 노트 위 폴라로이드, 같은 추구미끼리 보라색 실로 연결 */
+  const LOOK_CORE = {'muse-afternoon': 'clean', 'muse-gallery': 'minimal', 'work-weekday': 'office', 'work-friday': 'vintage', 'senior-vintage': 'senior', 'senior-books': 'minimal'};
+  const NB_CORE = {girl: 'clean', work: 'office', senior: 'senior'};
+  const nbSeason = m => m >= 3 && m <= 5 ? '봄' : m >= 6 && m <= 8 ? '여름' : m >= 9 && m <= 11 ? '가을' : '겨울';
+  function nbEntries() {
+    const out = [];
+    archives.forEach(a => { const pid = a.photo === 'girl' ? 'muse' : a.photo; out.push({kind: 'archive', id: a.date, date: new Date(a.date + 'T00:00:00'), core: NB_CORE[a.photo] || 'clean', title: a.title, img: () => personImg(people[pid] || people.muse, true)}); });
+    looks.forEach(l => { const o = l.personId ? W.outfits(l.personId).find(x => x.name === l.name) : null, t = l.decidedAt || l.savedAt; if (o && t) out.push({kind: 'look', id: l.id, date: new Date(t), core: LOOK_CORE[o.id] || 'clean', title: l.name, img: () => sceneImg(o.id)}); });
+    return out.sort((x, y) => x.date - y.date);
+  }
+  function wheelHtml(kind, items, sel) {
+    const i = Math.max(0, items.findIndex(x => x.key === sel));
+    return `<div class="wheel" data-wheel="${kind}" role="listbox" aria-label="${kind === 'y' ? '연도' : '월'}">${items.map((x, k) => { const d = k - i; if (Math.abs(d) > 2) return ''; return `<button type="button" class="wi d${Math.abs(d)}" style="--d:${d}" role="option" aria-selected="${d === 0}" data-act="nbPick" data-kind="${kind}" data-key="${x.key}"><b>${x.label}</b><small>${x.sub}</small></button>`; }).join('')}</div>`;
+  }
   function viewArchive() {
+    const all = nbEntries(), years = [...new Set(all.map(e => e.date.getFullYear()))].sort((a, b) => b - a);
+    if (!years.length) return '<div class="page"><div class="empty"><p>아직 기록이 없어요.<br>OOTD를 담으면 여기에 쌓여요.</p></div></div>';
+    const y = years.includes(state.nbY) ? state.nbY : years[0], inYear = all.filter(e => e.date.getFullYear() === y);
+    const months = [...new Set(inYear.map(e => e.date.getMonth() + 1))].sort((a, b) => a - b), mSel = months.includes(state.nbM) ? state.nbM : 0;
+    const list = mSel ? inYear.filter(e => e.date.getMonth() + 1 === mSel) : inYear;
+    const yearItems = years.map(yy => ({key: yy, label: `${yy}년`, sub: `${all.filter(e => e.date.getFullYear() === yy).length}개`}));
+    const monthItems = [{key: 0, label: '전체', sub: `${inYear.length}개`}, ...months.map(m => ({key: m, label: `${m}월`, sub: `${inYear.filter(e => e.date.getMonth() + 1 === m).length}개`}))];
+    const pol = e => `<button type="button" class="pol" style="--r:${(hash(e.id) % 9) - 4}deg" data-core="${e.core}" data-act="nbOpen" data-kind="${e.kind}" data-id="${e.id}"><span class="ph">${e.img()}</span><em>${e.date.getMonth() + 1}월 ${e.date.getDate()}일</em><small>${esc((cores.find(c => c.id === e.core) || {}).name || '')}</small></button>`;
+    const groups = mSel ? [[`${mSel}월`, list]] : ['봄', '여름', '가을', '겨울'].map(se => [se, list.filter(e => nbSeason(e.date.getMonth() + 1) === se)]).filter(g => g[1].length);
+    const mood = {}; list.forEach(e => { mood[e.core] = (mood[e.core] || 0) + 1; });
+    const moodLine = Object.entries(mood).sort((a, b) => b[1] - a[1]).map(([id, n]) => `${(cores.find(c => c.id === id) || {}).name} ${n}`).join(' · ');
+    return `<div class="page nb"><div class="nb-wheels">${wheelHtml('y', yearItems, y)}${wheelHtml('m', monthItems, mSel)}</div>
+      <div class="nb-book"><div class="nb-page" id="nb-page"><svg class="nb-strings" id="nb-strings" aria-hidden="true"></svg><div class="nb-label"><span>@MyOOTD</span></div>
+        ${groups.map(([name, items]) => `<section class="nb-sec"><h3>${name}</h3><div class="nb-grid">${items.map(pol).join('')}</div></section>`).join('')}
+        <p class="nb-mood">${moodLine ? `같은 추구미는 실로 이어져 있어요 · ${moodLine}` : ''}</p></div></div></div>`;
+  }
+  function mountNotebook() {
+    const page = $('nb-page'), svg = $('nb-strings'); if (!page || !svg) return;
+    const draw = () => {
+      const pr = page.getBoundingClientRect(), g = {};
+      svg.setAttribute('width', pr.width); svg.setAttribute('height', page.scrollHeight); svg.style.height = page.scrollHeight + 'px';
+      page.querySelectorAll('.pol').forEach(el => { const r = el.getBoundingClientRect(); (g[el.dataset.core] = g[el.dataset.core] || []).push({x: r.left - pr.left + r.width / 2, y: r.top - pr.top + 10}); });
+      let html = ''; Object.values(g).forEach(pts => { pts.sort((a, b) => a.y - b.y || a.x - b.x); for (let i = 0; i < pts.length - 1; i++) html += `<line x1="${pts[i].x}" y1="${pts[i].y}" x2="${pts[i + 1].x}" y2="${pts[i + 1].y}"/>`; pts.forEach(pt => { html += `<circle cx="${pt.x}" cy="${pt.y}" r="6"/>`; }); });
+      svg.innerHTML = html;
+    };
+    setTimeout(draw, 80); setTimeout(draw, 500);
+    document.querySelectorAll('.wheel').forEach(w => {
+      let y0 = null; w.addEventListener('pointerdown', e => { y0 = e.clientY; }); w.addEventListener('pointercancel', () => { y0 = null; });
+      w.addEventListener('pointerup', e => { if (y0 === null) return; const dy = e.clientY - y0; y0 = null; if (Math.abs(dy) < 26) return; const bs = [...w.querySelectorAll('.wi')], i = bs.findIndex(b => b.getAttribute('aria-selected') === 'true'), n = bs[i + (dy < 0 ? 1 : -1)]; if (n) { n.click(); } });
+      w.addEventListener('wheel', e => { e.preventDefault(); const bs = [...w.querySelectorAll('.wi')], i = bs.findIndex(b => b.getAttribute('aria-selected') === 'true'), n = bs[i + (e.deltaY > 0 ? 1 : -1)]; if (n) n.click(); }, {passive: false});
+    });
+  }
+  function viewArchiveCal() {
     const {y, m, sel} = state.cal, pad = n => String(n).padStart(2, '0');
     const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate(), key = d => `${y}-${pad(m + 1)}-${pad(d)}`, rec = date => archives.find(a => a.date === date);
     const now = new Date(), todayKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`, selected = rec(sel);
@@ -913,11 +1082,45 @@
         ${info ? `<dl class="facts"><div><dt>소재</dt><dd>${esc(info.material)}</dd></div><div><dt>핏</dt><dd>${esc(info.fit)}</dd></div><div><dt>후기</dt><dd>${esc(info.review)}</dd></div></dl>` : ''}
         ${w ? `<span class="whisper">${esc(w)}</span>` : ''}
         ${mine ? `<div class="dupnote">내 옷장에 비슷한 ‘${esc(W.item(mine).name)}’이 있어요</div>` : ''}
+        ${!owned(item) && !item.sold && pairFor(item).length ? `<div class="pairline">🧩 내 <b>${pairFor(item).map(m => esc(m.name.replace(/^내 /, ''))).join(', ')}</b>와(과) 같이 입어 보세요</div>` : ''}
         ${sims.length ? `<div class="alts"><p>${item.sold ? '품절이에요 · 비슷한 옷' : '비슷한 옷과 비교'}</p><div class="alt-rail">${sims.map(a => `<button type="button" class="alt" data-act="product" data-id="${a.id}" aria-label="${esc(a.name)} 보기"><span class="photo">${visual(a)}</span>${esc(a.name)}<small>${owned(a) ? '내 옷' : won(a.price)}</small></button>`).join('')}</div></div>` : ''}
-        <button type="button" class="btn primary block" data-act="pickFromSheet" data-id="${id}">${inLook ? '갈피에 담았어요 ✓' : '갈피에 담기'}</button>
-        ${owned(item) ? '<p class="caption" style="text-align:center">이미 내 옷장에 있는 옷이에요</p>' : `<button type="button" class="btn secondary block" data-act="openReason" data-id="${id}">${entry ? '저장 이유 바꾸기' : '찜해두기 · 이유 남기기'}</button>`}
-        ${entry && !owned(item) ? `<button type="button" class="link center" data-act="removeLook" data-id="${id}">찜에서 빼기</button>` : ''}
+        <button type="button" class="btn primary block" data-act="pickFromSheet" data-id="${id}">${isPicked(id) ? '담았어요 ✓' : '담기'}</button>
+        ${owned(item) ? '<p class="caption" style="text-align:center">이미 내 옷장에 있는 옷이에요</p>' : ''}
         ${info ? '<p class="caption" style="margin-top:10px;text-align:center">소재·핏·후기는 시연용 예시 정보예요.</p>' : ''}`];
+    }
+    if (type === 'week') {
+      const wk = state.week || (state.week = {files: [], phase: 'pick'});
+      if (wk.phase === 'pick') return ['일주일 OOTD', `<p class="sub">일주일 동안 입은 옷 사진을 올려 주세요. 최대 20장이고, 사진은 이 기기 안에서만 봐요.</p>
+        <div class="wk-pick"><label class="wk-btn"><input type="file" accept="image/*" multiple hidden data-change="weekFiles"><b>갤러리에서 고르기</b><small>최대 20장</small></label><label class="wk-btn"><input type="file" accept="image/*" capture="environment" hidden data-change="weekFiles"><b>지금 찍기</b><small>카메라로 바로</small></label></div>
+        ${wk.files.length ? `<div class="wk-thumbs">${wk.files.map((f, i) => `<span class="wkt"><img src="${f.url}" alt=""><button type="button" data-act="weekDel" data-i="${i}" aria-label="사진 빼기">×</button></span>`).join('')}</div><p class="sec-note">${wk.files.length}/20장</p>` : ''}
+        <button type="button" class="btn primary block" style="margin-top:14px" data-act="weekGo" ${wk.files.length ? '' : 'disabled'}>${wk.files.length ? `${wk.files.length}장 분석하기` : '사진을 먼저 올려 주세요'}</button>`];
+      if (wk.phase === 'busy') return ['분석 중이에요', `<div class="wk-busy"><div class="wk-dots"><i></i><i></i><i></i></div><p>AI가 ${wk.files.length}장의 OOTD를 보고 있어요</p></div>`];
+      const seedStr = wk.files.map(f => f.name + f.size).join('|');
+      const sc = cores.map(c => ({c, v: 20 + hash(seedStr + c.id) % 60})), tot = sc.reduce((x, y) => x + y.v, 0);
+      const rk = sc.map(x => ({c: x.c, pct: Math.round(x.v / tot * 100)})).sort((x, y) => y.pct - x.pct), top = rk[0];
+      const rec = rk.slice(1).filter(r => !follows.has(r.c.id)).slice(0, 2);
+      return ['이번 주 분석', `<div class="week-res"><small>이번 주에 가장 많이 입은 추구미</small><b>${esc(top.c.name)}</b><p>${esc(top.c.desc)}</p>
+        <p class="wk-note">OOTD ${wk.files.length}장을 봤어요. ${rk.slice(0, 3).map(r => `${esc(r.c.name)} ${r.pct}%`).join(' · ')}</p></div>
+        <h4 class="wk-h">팔로우하면 좋을 추구미</h4>
+        <div class="wk-follow">${rec.map(r => `<div class="wk-fc"><span class="ph">${coreImg(r.c)}</span><div><b>${esc(r.c.name)}</b><small>${esc(r.c.desc)}</small></div><button type="button" class="pill ${follows.has(r.c.id) ? 'on' : ''}" data-act="follow" data-id="${r.c.id}">${follows.has(r.c.id) ? '팔로잉' : '팔로우'}</button></div>`).join('') || '<p class="sec-note">이미 좋은 추구미를 다 팔로우했어요.</p>'}</div>
+        <p class="sec-note" style="text-align:center;margin-top:10px">시연에서는 미리 정한 방식으로 분석해요.</p>
+        <button type="button" class="btn secondary block" data-act="weekReset">다시 올리기</button>`];
+    }
+    if (type === 'tidy') {
+      const {ents, why} = tidyPlan(), sugg = ents.filter(x => why.has(x.it.id));
+      const rows = ents.map(({it}) => `<div class="mixrow"><span class="photo">${visual(it)}</span><span class="tcol"><b>${esc(it.name)}</b>${why.has(it.id) ? `<small class="tw">${esc(why.get(it.id))}</small>` : ''}${(() => { const en = state.look.find(x => x.id === it.id); return en && daysLeft(en) <= 14 ? `<small class="tw">D-${daysLeft(en)} · 안 보면 사라져요</small>` : ''; })()}</span><button type="button" class="link" data-act="tidyRemove" data-id="${it.id}" aria-label="${esc(it.name)} 빼기">빼기</button></div>`).join('');
+      return [`담은 옷 ${ents.length}벌`, ents.length ? `<p class="sub">담은 지 3개월 동안 열어보지 않으면 자동으로 정리돼요.</p>${sugg.length ? `<div class="tidy-ai"><b>🧺 이 ${sugg.length}벌은 정리해 볼까요?</b><small>품절이거나 비슷한 옷이 이미 있어요. 다른 옷은 그대로 둘게요.</small><button type="button" class="btn primary block" data-act="tidyAuto">추천대로 ${sugg.length}벌 정리하기</button></div>` : '<p class="sub">겹치거나 품절된 옷은 없어요.</p>'}
+        <div class="mixlist">${rows}</div><button type="button" class="link center" data-act="tidyClear">전부 비우기</button>` : '<p class="sub">담은 옷이 없어요.</p>'];
+    }
+    if (type === 'mixed') {
+      const its = lookItems().map(x => x.it), pid = session.personId, who = pid ? (people[pid] || {}).label || '' : '';
+      const bySlot = {}; its.forEach(i => { bySlot[i.slot] = i; });
+      const again = pid ? `data-act="mixCloset" data-person="${pid}"` : 'data-act="mix"';
+      const tile = (cls, it) => it ? `<button type="button" class="ft ${cls}" data-act="product" data-id="${it.id}" aria-label="${esc(it.name)}">${visual(it)}${owned(it) ? '<i class="mine">내 옷</i>' : ''}</button>` : '';
+      return [pid ? `${esc(who)} 옷으로 만든 코디` : '내 옷으로 만든 코디', `<div class="fit" aria-label="코디">${tile('top', bySlot.top)}${tile('bot', bySlot.bottom)}${tile('shoe', bySlot.shoes)}${tile('bag', bySlot.bag)}</div>
+        <p class="fit-note">${its.length}벌 · 옷을 누르면 자세히 볼 수 있어요</p>
+        ${pid ? '<button type="button" class="btn primary block" data-act="mixKeep">이 코디 담기</button>' : ''}
+        <button type="button" class="btn ${pid ? 'secondary' : 'primary'} block" ${again}>다시 섞기</button>`];
     }
     if (type === 'saved') return ['저장했어요', `<div class="saved-prev">${collage(session.slots, {compact: true})}</div><p class="sub">‘${esc(session.name || '내 LOOK')}’을 MY의 <b>저장한 LOOK</b>에 담았어요.</p><button type="button" class="btn primary block" data-act="goSaved">MY에서 보기</button><button type="button" class="btn secondary block" data-act="closeSheet">계속 만들기</button>`];
     if (type === 'reason') {
@@ -938,22 +1141,23 @@
         <div class="pick-grid">${list.map(i => `<button type="button" class="pick" aria-pressed="${i.id === cur?.id}" data-act="pickSlot" data-slot="${id}" data-id="${i.id}"><span class="photo">${visual(i)}</span><b>${esc(i.name)}</b><small>${ownedSet.has(i.id) ? '내 옷 · 0원' : i.sold ? '품절' : won(i.price)}${session.original[id] === i.id ? ' · 원래 옷' : ''}</small></button>`).join('')}</div>
         <button type="button" class="btn primary block" data-act="closeSheet">완료</button>`];
     }
-    if (type === 'budget') return ['예산 정하기', `<p class="sub">이번 달 쓸 금액을 정하면 그 안에서 보여 드려요. 언제든 끌 수 있어요.</p>
-      <div class="two"><ion-input id="bg-amt" mode="ios" fill="outline" label="이번 달 예산 (만원)" label-placement="stacked" type="number" inputmode="numeric" min="0" placeholder="20" value="${budget.amount ? budget.amount / 10000 : ''}"></ion-input><ion-input id="bg-day" mode="ios" fill="outline" label="월급날 (일)" label-placement="stacked" type="number" inputmode="numeric" min="1" max="31" value="${budget.payday}"></ion-input></div>
-      <button type="button" class="btn primary block" style="margin-top:16px" data-act="saveBudget">저장하기</button>`];
+    if (type === 'budget') return ['예산 안에서 보기', `<p class="sub">정한 금액 안에서만 보여 드려요. 체크를 끄면 언제든 해제돼요.</p>
+      ${customElements.get('ion-input') ? `<ion-input id="bg-amt" mode="ios" fill="outline" label="이번 달 예산 (만원)" label-placement="stacked" type="number" inputmode="numeric" min="1" value="${budget.amount ? budget.amount / 10000 : 20}"></ion-input>` : `<label class="field"><span>이번 달 예산 (만원)</span><input class="input" id="bg-amt" type="number" inputmode="numeric" min="1" value="${budget.amount ? budget.amount / 10000 : 20}"></label>`}
+      <button type="button" class="btn primary block" style="margin-top:16px" data-act="saveBudget">적용하기</button>`];
     if (type === 'check') {
       const items = lookItems().map(x => x.it), buyable = items.filter(i => !owned(i) && !i.sold);
-      if (!buyable.length) return ['다 가지고 있어요', '<p class="sub">새로 살 옷 없이 내 옷만으로 입을 수 있어요.</p><button type="button" class="btn primary block" data-act="closeSheet">좋아요</button>'];
+      if (!buyable.length) return ['새로 살 옷이 없어요', '<p class="sub">내 옷장에 있는 옷으로 모두 입을 수 있어요.</p><button type="button" class="btn primary block" data-act="closeSheet">확인</button>'];
       const {selected, purchase, totals} = studioSummary(), left = budgetLeft(), saved = Math.max(0, (totals.original || 0) - purchase);
       const budgetMsg = left === null ? '' : purchase <= left ? `이번 달 예산 안이에요` : `예산보다 ${won(purchase - left)} 넘어요`;
       const alts = it => { const seen = new Set([it.id]), out = []; [...W.owned().map(id => W.item(id)), ...alternativesFor(it, 4)].forEach(c => { if (c && c.slot === it.slot && !seen.has(c.id) && (!c.sold || owned(c))) { seen.add(c.id); out.push(c); } }); return out.slice(0, 5); };
-      return ['이렇게 입어요', `<div class="plan-total"><b>${selected.length}벌만 사면 돼요</b><small>합계 ${won(purchase)}${saved > 0 ? ` · 내 옷으로 ${won(saved)} 아껴요` : ''}${budgetMsg ? ' · ' + budgetMsg : ''}</small></div>
+      return ['구매할 옷 확인', `<div class="plan-total"><div class="namerow">${state.nameEdit ? `<input class="name-input" data-change="codiName" maxlength="20" value="${esc(codiName())}" aria-label="코디 이름">` : `<b>${esc(codiName())}</b><button type="button" class="pencil" data-act="editName" aria-label="이름 고치기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg></button>`}</div></div>
+
         <div class="checklist">${items.map(i => { const mine = owned(i), later = session.held.has(i.id), tip = tipOf(i), open = state.planOpen === i.id, slot = i.slot;
-          return `<div class="crow ${open ? 'open' : ''}"><button type="button" class="crow-main" data-act="planOpen" data-id="${i.id}" aria-expanded="${open}" aria-label="${esc(i.name)} · 다른 옷 보기"><span class="photo">${visual(i)}</span><span class="ct"><b>${esc(i.name)}</b><small>${mine ? '내 옷이라 0원' : i.sold ? '품절' : won(i.price)}${tip ? ' · ' + esc(tip.text) : ''}</small></span></button>
-          ${mine || i.sold ? `<span class="pstate off">${mine ? '내 옷' : '품절'}</span>` : `<button type="button" class="ptoggle ${later ? 'later' : 'buy'}" data-act="toggleLater" data-id="${i.id}" data-v="${later ? 'buy' : 'later'}" aria-pressed="${!later}" aria-label="${esc(i.name)} ${later ? '나중에 살 옷 · 누르면 담기' : '살 옷 · 누르면 나중에'}"><i>${svg('check')}</i></button>`}
+          return `<div class="crow ${open ? 'open' : ''}"><button type="button" class="crow-main" data-act="planOpen" data-id="${i.id}" aria-expanded="${open}" aria-label="${esc(i.name)} · 다른 옷 보기"><span class="photo">${visual(i)}</span><span class="ct"><b>${esc(i.name)}</b><small>${mine ? '내 옷이라 0원' : i.sold ? '품절' : won(i.price)}${tip ? ' · ' + esc(tip.text) : ''}</small>${checkLine(i)}</span></button>
+
           ${open ? `<div class="palts" role="group" aria-label="바꿀 옷">${alts(i).map(c => `<button type="button" data-act="planPick" data-slot="${slot}" data-id="${c.id}"><span class="photo">${visual(c)}</span><small>${owned(c) ? '내 옷' : won(c.price)}</small></button>`).join('') || '<p class="watch2">바꿀 만한 옷이 아직 없어요</p>'}</div>` : ''}</div>`; }).join('')}</div>
-        <ion-checkbox class="budget-check" data-act="budgetToggle" mode="ios" label-placement="end" justify="center" ${budget.only ? 'checked' : ''}>예산 안에서 보기</ion-checkbox>
-        <button type="button" class="btn primary block" style="margin-top:6px" data-act="finishCheck">${selected.length ? '구매하러 가기' : '좋아요'}</button>`];
+        <div class="sum-row"><span>합계 · 상품 ${selected.length}개</span><b>${won(purchase)}</b></div>${budgetMsg ? `<p class="sum-note">${esc(budgetMsg)}</p>` : ''}
+        <button type="button" class="btn primary block" style="margin-top:14px" data-act="finishCheck">${selected.length ? '구매하러 가기' : '좋아요'}</button>`];
     }
     if (type === 'purchase') {
       const {selected, purchase} = studioSummary(), shops = [...new Set(selected.map(i => i.shop))];
@@ -984,7 +1188,7 @@
     if (restoreScroll) sheetsEl.querySelector('.sheet').scrollTop = prev;
     sheetsEl.querySelector('.icon-btn').focus({preventScroll: true});
   }
-  const openSheet = (type, id = null) => { state.sheets.push({type, id, origin: document.activeElement}); renderSheets(); };
+  const openSheet = (type, id = null) => { if (type === 'product' && id) { const en = state.look.find(x => x.id === id); if (en) { en.seenAt = Date.now(); saveLook(); } } state.sheets.push({type, id, origin: document.activeElement}); renderSheets(); };
   function closeSheet() { const closed = state.sheets.pop(); renderSheets(); if (!state.sheets.length && closed?.origin?.isConnected) closed.origin.focus({preventScroll: true}); }
   const dismissSheets = () => { state.sheets.length = 0; renderSheets(); };
 
@@ -997,7 +1201,7 @@
     appEl.dataset.mood = v === 'explore' ? (state.explore.level === 'universe' ? 'lime' : cores.find(c => c.id === state.explore.core)?.mood) : v === 'my' ? 'pink' : v === 'bench' ? 'sky' : v === 'look' ? 'lime' : '';
     topEl.className = 'top' + (['onboarding', 'my'].includes(v) || (v === 'explore' && state.explore.level === 'universe') ? ' home' : '') + (v === 'bench' ? ' bench-top' : '');
     topEl.innerHTML = header();
-    viewEl.classList.toggle('full', v === 'explore' && state.explore.level !== 'core');
+    viewEl.classList.toggle('full', v === 'explore' && state.explore.level === 'universe');
     viewEl.innerHTML = views[v]();
     renderTabs(); renderBar();
     viewEl.scrollTop = scroll;
@@ -1019,6 +1223,7 @@
     }
     if (v === 'my' && state.myTab === 'feed') { const first = !state.feedShown; state.feedShown = true; layoutFeed(first && !state.reflow); state.reflow = false; }
     if (v === 'bench') rollNums();
+    if (v === 'archive') mountNotebook();
   }
   function mountCloset() {
     const closet = $('closet'); if (!closet) return;
@@ -1061,10 +1266,10 @@
     const nearest = (x, y) => P.reduce((bi, p, i) => Math.hypot(p.x - x, p.y - y) < Math.hypot(P[bi].x - x, P[bi].y - y) ? i : bi, 0);
     const setFocus = i => {
       if (i === focus) return; focus = i; const c = cores[i]; state.explore.core = c.id; buzz(6);
-      document.querySelectorAll('.gcard').forEach(e => e.classList.toggle('on', e.id === 'gc-' + c.id)); $('gc-' + c.id)?.scrollIntoView({inline: 'center', block: 'nearest', behavior: 'smooth'});
+      document.querySelectorAll('.gcard').forEach(e => e.classList.toggle('on', e.id === 'gc-' + c.id)); centerGcard(c.id); setDeskTitle(c.id);
     };
     const paint = () => {
-      const w = field.clientWidth, h = field.clientHeight, cx = w / 2, cy = 96 + Math.max(0, h - 96 - 262) / 2, k = clamp((h - 96 - 262 - 24) / 215, .58, 1.05);
+      const w = field.clientWidth, h = field.clientHeight, cx = w / 2, cy = SKIN === 'desk' ? 90 + Math.max(0, h - 90 - 262 - 118) / 2 : 96 + Math.max(0, h - 96 - 262) / 2, k = clamp((h - 96 - 262 - 24) / 215, .58, 1.05);
       P.forEach((p, i) => {
         const dx = p.x - ox, dy = p.y - oy, dist = Math.hypot(dx, dy), sc = (.72 + .46 * Math.exp(-(dist * dist) / (2 * 150 * 150))) * k;
         const sx = cx + dx * k, sy = cy + dy * k, el = els[i];
@@ -1124,7 +1329,7 @@
     ex.core = cores[n].id; state.enter = dir > 0 ? 'next' : 'prev'; render({noScroll: true});
   }
 
-  /* ── 검색: 센스 일잘러를 못 써도 일잘 · 출근 · ㅇㅈㄹ 로 찾아간다 ── */
+  /* ── 검색: 오피스 코어를 못 써도 일잘 · 출근 · ㅇㅈㄹ 로 찾아간다 ── */
   const norm = v => String(v).toLowerCase().replace(/\s+/g, '');
   const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
   const choOf = v => [...String(v).replace(/\s+/g, '')].map(ch => { const c = ch.charCodeAt(0) - 0xAC00; return c >= 0 && c < 11172 ? CHO[Math.floor(c / 588)] : ch; }).join('');
@@ -1132,7 +1337,7 @@
     return [
       ...cores.map(c => ({kind: 'core', id: c.id, title: c.name, sub: c.desc, text: `${c.name} ${c.desc} ${c.tags}`, img: () => coreImg(c)})),
       ...Object.values(people).map(p => ({kind: 'person', id: p.id, title: p.label, sub: p.description, text: `${p.label} ${p.description}`, img: () => personImg(p, true)})),
-      ...Object.keys(people).flatMap(pid => W.outfits(pid).map((o, i) => ({kind: 'look', id: o.id, person: pid, i, title: o.name, sub: people[pid].label + '의 룩', text: `${o.name} ${people[pid].label} 룩 코디`, img: () => sceneImg(o.id)}))),
+      ...Object.keys(people).flatMap(pid => W.outfits(pid).map((o, i) => ({kind: 'look', id: o.id, person: pid, i, title: o.name, sub: people[pid].label + '의 OOTD', text: `${o.name} ${people[pid].label} OOTD 코디`, img: () => sceneImg(o.id)}))),
       ...W.catalog.map(i => ({kind: 'item', id: i.id, title: i.name, sub: `${i.shop} · ${i.sold ? '품절' : won(i.price)}`, text: `${i.name} ${i.kind || ''} ${i.color || ''} ${i.style || ''} ${i.shop} ${slotLabel(i.slot)}`, img: () => visual(i)}))
     ];
   }
@@ -1147,14 +1352,34 @@
         sc += (isCho ? tic.includes(nk) : ti.includes(nk)) ? 3 : 1; if ((isCho ? tic : ti).startsWith(nk)) sc += 2;
       }
       return {...e, sc: sc + boost[e.kind]};
-    }).filter(Boolean).sort((x, y) => y.sc - x.sc).slice(0, 14);
+    }).filter(Boolean).sort((x, y) => y.sc - x.sc).slice(0, 60);
   }
-  const kindLabel = {core: '무드', person: '사람', look: '룩', item: '옷'};
+  const kindLabel = {core: '무드', person: '사람', look: 'OOTD', item: '옷'}, kindOrder = ['core', 'person', 'look', 'item'];
+  const RECENT_KEY = 'otgalpi.v3.recent';
+  const recentQ = () => { const r = store.get(RECENT_KEY); return Array.isArray(r) ? r.filter(x => typeof x === 'string').slice(0, 6) : []; };
+  const rememberQ = q => { q = String(q || '').trim(); if (q.length < 2) return; store.set(RECENT_KEY, [q, ...recentQ().filter(x => x !== q)].slice(0, 6)); };
+  const hl = (text, toks) => {
+    const src = String(text), low = src.toLowerCase(), spans = [];
+    toks.forEach(k => { if (!k || /^[ㄱ-ㅎ]+$/.test(k)) return; const kk = k.toLowerCase(); let at = low.indexOf(kk); while (at >= 0) { spans.push([at, at + kk.length]); at = low.indexOf(kk, at + kk.length); } });
+    spans.sort((a, b) => a[0] - b[0]);
+    let out = '', pos = 0;
+    spans.forEach(([a, b]) => { if (a < pos) return; out += esc(src.slice(pos, a)) + '<mark>' + esc(src.slice(a, b)) + '</mark>'; pos = b; });
+    return out + esc(src.slice(pos));
+  };
+  function resultRow(r, toks) { return `<li><button type="button" class="res" data-act="goResult" data-kind="${r.kind}" data-id="${r.id}" data-person="${r.person || ''}" data-i="${r.i ?? ''}"><span class="rimg">${r.img()}</span><span class="rt"><b>${hl(r.title, toks)}</b><small>${hl(r.sub, toks)}</small></span></button></li>`; }
   function resultsHtml(q) {
-    if (!q.trim()) return '';
-    const list = runSearch(q).filter(r => r.kind !== 'item' || !budget.only || budgetLeft() === null || (W.item(r.id)?.price ?? 0) <= budgetLeft());
-    if (!list.length) return `<div class="res-empty"><b>'${esc(q)}' 검색 결과가 없어요</b><p>이런 건 어때요?</p><div class="chips">${['일잘러', '청순', '데님', '빈티지', '니트', '부츠'].map(w => `<button type="button" class="chip" data-act="suggest" data-q="${w}">${w}</button>`).join('')}</div></div>`;
-    return `<ul class="res-list">${list.map(r => `<li><button type="button" class="res" data-act="goResult" data-kind="${r.kind}" data-id="${r.id}" data-person="${r.person || ''}" data-i="${r.i ?? ''}"><span class="rimg">${r.img()}</span><span class="rt"><b>${esc(r.title)}</b><small>${esc(r.sub)}</small></span><i class="rk">${kindLabel[r.kind]}</i></button></li>`).join('')}</ul>`;
+    const query = q.trim(); if (!query) return '';
+    if (query.length < 2 && !/^[ㄱ-ㅎ]+$/.test(query)) return '<div class="res-empty"><p>두 글자 이상 입력해 보세요</p></div>';
+    const toks = query.split(/\s+/).filter(Boolean);
+    const list = runSearch(query).filter(r => r.kind !== 'item' || !budget.only || budgetLeft() === null || (W.item(r.id)?.price ?? 0) <= budgetLeft());
+    if (!list.length) return `<div class="res-empty"><b>‘${esc(query)}’ 검색 결과가 없어요</b><p>이런 건 어때요?</p><div class="chips">${['일잘러', '청순', '데님', '빈티지', '니트', '부츠'].map(w => `<button type="button" class="chip" data-act="suggest" data-q="${w}">${w}</button>`).join('')}</div></div>`;
+    const by = {}; kindOrder.forEach(k => { by[k] = list.filter(r => r.kind === k); });
+    const kinds = kindOrder.filter(k => by[k].length), tab = by[state.sTab]?.length ? state.sTab : 'all';
+    const tabs = `<div class="res-tabs" role="tablist" aria-label="검색 결과 종류">${[['all', '전체', list.length], ...kinds.map(k => [k, kindLabel[k], by[k].length])].map(([k, l, n]) => `<button type="button" role="tab" aria-selected="${tab === k}" data-act="searchTab" data-v="${k}">${l} <i>${n}</i></button>`).join('')}</div>`;
+    const body = tab === 'all'
+      ? kinds.map(k => `<section class="res-sec"><header><h3>${kindLabel[k]}</h3>${by[k].length > 3 ? `<button type="button" class="more" data-act="searchTab" data-v="${k}">${by[k].length}개 모두 보기</button>` : ''}</header><ul class="res-list">${by[k].slice(0, 3).map(r => resultRow(r, toks)).join('')}</ul></section>`).join('')
+      : `<ul class="res-list">${by[tab].map(r => resultRow(r, toks)).join('')}</ul>`;
+    return `<p class="res-head">‘<b>${esc(query)}</b>’ 검색 결과 <b class="n">${list.length}개</b></p>${tabs}${body}`;
   }
   function doSearch(v) {
     const stage = viewEl.querySelector('.stage'), box = $('results'); if (!stage || !box) return;
@@ -1167,7 +1392,7 @@
     showDock(); renderTabs();
     const target = barEl.querySelector(`.sl[data-slot="${it.slot}"]`);
     await fly(card, target, visual(it));
-    target?.classList.add('bump'); toast(it.sold ? '품절이라 구매 금액에서는 빠져요' : `${it.name} 가져왔어요`);
+    target?.classList.add('bump'); toast(it.sold ? '품절이라 구매 금액에서는 빠져요' : `${it.name} 담았어요`);
   }
 
   function go(route, tap) {
@@ -1191,6 +1416,7 @@
     render({noScroll: true}); viewEl.scrollTop = prev.scroll || 0;
   }
   function tab(name, keepOpen = false) {
+    if (name === 'bench') { state.myTab = 'stash'; name = 'my'; keepOpen = false; }
     const wasOpen = state.benchOpen; state.benchSel = null; state.benchNote = ''; state.benchOpen = name === 'bench' && keepOpen;
     if (state.route.view === name && !(name === 'explore' && state.explore.level !== 'universe') && !(name === 'bench' && wasOpen !== state.benchOpen)) return;
     state.history.length = 0;
@@ -1222,8 +1448,10 @@
     benchMode: d => { state.benchMode = d.v; store.set('otgalpi.v3.benchMode', d.v); render({keepScroll: false}); buzz(6); },
     zoomCore: (d, el) => zoomTransition(el, () => { state.explore = {level: 'core', core: d.core, person: null}; }),
     carStep: d => uni && uni.step(Number(d.d)), coreStep: d => swipeCore(Number(d.d)),
+    searchTab: d => { state.sTab = d.v; const box = $('results'); if (box) { box.innerHTML = resultsHtml($('q')?.value || ''); box.scrollTop = 0; } buzz(4); },
     suggest: d => { const q = $('q'); if (q) { q.value = d.q; q.focus({preventScroll: true}); } doSearch(d.q); },
     goResult: (d, el) => {
+      rememberQ($('q')?.value);
       if (d.kind === 'item') { openSheet('product', d.id); return; }
       if (d.kind === 'look') { openLookView(d.person, Number(d.i), lastTap); return; }
       zoomTransition(el, () => {
@@ -1239,18 +1467,48 @@
     seed: d => { state.seed = d.id; viewEl.querySelectorAll('.seed').forEach(s => s.setAttribute('aria-pressed', String((s.dataset.id || '') === d.id))); state.reflow = true; layoutFeed(false); buzz(8); },
     myTab: d => { state.myTab = d.tab; state.feedShown = false; render({keepScroll: false}); },
     openToday: () => { const r = recommend('내 취향에 맞춰 코디해줘'); loadBench(r.slots, {name: '오늘의 한 벌'}); openPlan(); toast('오늘의 한 벌을 내 LOOK에 담았어요'); },
-    mix: () => { loadBench(W.mix({savedIds: savedIds()}), {name: ''}); openPlan(); },
+    sweptUndo: () => { const gone = store.get(SWEPT_KEY) || []; gone.forEach(e => { if (!isSaved(e.id) && W.item(e.id)) state.look.push({...e, seenAt: Date.now()}); }); store.set(SWEPT_KEY, []); saveLook(); renderTabs(); render({keepScroll: true}); toast('되돌렸어요'); },
+    sweptOk: () => { store.set(SWEPT_KEY, []); render({keepScroll: true}); },
+    editName: () => { state.nameEdit = true; renderSheets(true); setTimeout(() => sheetsEl.querySelector('.name-input')?.focus(), 30); },
+    weekDel: d => { const wk = state.week; if (!wk) return; wk.files.splice(Number(d.i), 1); renderSheets(true); },
+    weekGo: () => { const wk = state.week; if (!wk || !wk.files.length) return; wk.phase = 'busy'; renderSheets(true); setTimeout(() => { wk.phase = 'done'; renderSheets(true); buzz(10); }, 1600); },
+    weekReset: () => { state.week = {files: [], phase: 'pick'}; renderSheets(true); },
+    follow: d => { const c = cores.find(x => x.id === d.id); if (!c) return; const had = follows.has(d.id); if (had) follows.delete(d.id); else follows.add(d.id); store.set('otgalpi.v3.follow', [...follows]); renderSheets(true); render({keepScroll: true}); toast(had ? `${c.name} 팔로우를 취소했어요` : `${c.name} 팔로우했어요`); buzz(8); },
+    holdDo: d => {
+      const e = state.look.find(x => x.id === d.id), it = W.item(d.id); if (!e || !it) return;
+      if (d.do === 'remove') { state.look = state.look.filter(x => x.id !== d.id); saveLook(); toast('담은 옷에서 뺐어요'); }
+      else if (d.do === 'keep' || d.do === 'later') { e.reviewedAt = Date.now(); saveLook(); toast('그대로 둘게요'); }
+      else if (d.do === 'pair') { e.reviewedAt = Date.now(); saveLook(); const sl = emptySlots(); sl[it.slot] = it.id; pairFor(it).forEach(m => { sl[m.slot] = m.id; }); loadBench(sl, {name: '', personId: null}); openSheet('mixed'); }
+      else { e.reviewedAt = Date.now(); saveLook(); openSheet('product', d.id); }
+      renderTabs(); render({keepScroll: true}); buzz(8);
+    },
+    nbPick: d => { if (d.kind === 'y') { state.nbY = Number(d.key); state.nbM = 0; } else state.nbM = Number(d.key); render({keepScroll: true}); buzz(4); },
+    nbOpen: d => { if (d.kind === 'archive') openSheet('archive', d.id); else ACT.openLookRec({id: d.id}); },
+    tidyRemove: d => { if (!state.look.some(e => e.id === d.id)) return; state.look = state.look.filter(e => e.id !== d.id); saveLook(); renderSheets(true); renderTabs(); render({keepScroll: true}); toast(state.look.length ? `뺐어요 · ${state.look.length}벌 남았어요` : '모두 뺐어요'); buzz(6); },
+    tidyAuto: () => { const {why} = tidyPlan(), ids = new Set(why.keys()), before = state.look.length; if (!ids.size) return; state.look = state.look.filter(e => !ids.has(e.id)); const n = before - state.look.length; saveLook(); renderSheets(true); renderTabs(); render({keepScroll: true}); if (n > 0) toast(`${n}벌을 뺐어요`); buzz(10); },
+    tidyClear: () => { if (!window.confirm('담은 옷을 모두 뺄까요?')) return; state.look = []; saveLook(); dismissSheets(); renderTabs(); render({keepScroll: true}); toast('모두 뺐어요'); },
+    mixCloset: d => {
+      const pid = d.person, pool = {};
+      W.outfits(pid).forEach(o => Object.entries(o.slots).forEach(([sl, id]) => { if (id && W.item(id) && !W.item(id).sold) (pool[sl] = pool[sl] || new Set()).add(id); }));
+      (closetItems[pid] || []).forEach(id => { const it = W.item(id); if (it && !it.sold) (pool[it.slot] = pool[it.slot] || new Set()).add(id); });
+      const prev = session && session.personId === pid ? {...session.slots} : {}, slots = emptySlots();
+      Object.keys(slots).forEach(sl => { const arr = [...(pool[sl] || [])]; if (!arr.length) return; const alt = arr.filter(id => id !== prev[sl]); const from = alt.length ? alt : arr; slots[sl] = from[Math.floor(Math.random() * from.length)]; });
+      loadBench(slots, {name: '', personId: pid});
+      if (state.sheets.some(x => x.type === 'mixed')) renderSheets(true); else openSheet('mixed'); buzz(10);
+    },
+    mixKeep: () => { lookItems().forEach(({it}) => { if (!owned(it) && !isSaved(it.id)) state.look.push({id: it.id, folder: null, savedAt: Date.now()}); }); saveLook(); dismissSheets(); renderTabs(); toast('담았어요'); buzz(10); },
+    mix: () => { loadBench(W.mix({savedIds: savedIds()}), {name: '', personId: null}); if (state.sheets.some(x => x.type === 'mixed')) renderSheets(true); else { tab('bench'); openSheet('mixed'); } buzz(10); },
     reopen: d => { const o = W.savedOutfits()[Number(d.i)]; if (!o) return; session = newSession({slots: o.slots, original: o.original, name: o.name, mode: o.personId ? 'clone' : 'mix', personId: o.personId, held: new Set(o.heldIds), saved: true}); persistSession(); openPlan(); },
     filter: d => { state.filter = d.name; render({keepScroll: true}); },
     product: (d, el, e) => { if (e) lastTap = {x: e.clientX, y: e.clientY}; openSheet('product', d.id); },
-    pickFromSheet: (d, el) => { const it = W.item(d.id); pickPiece(d.id); const rect = (el.querySelector('.photo') || el).getBoundingClientRect(); dismissSheets(); renderTabs(); renderBar(); fly(rect, tabsEl.querySelector('[data-view="bench"]'), visual(it)); toast(it.sold ? '품절이라 구매 금액에서는 빠져요' : `${it.name} 가져왔어요`); },
+    pickFromSheet: (d, el) => { const it = W.item(d.id); if (isPicked(d.id)) { unpickPiece(d.id); renderSheets(true); renderTabs(); renderBar(); toast('담은 옷에서 뺐어요'); buzz(6); return; } if (!owned(it) && !isSaved(d.id)) { state.look.push({id: d.id, folder: null, savedAt: Date.now()}); saveLook(); } pickPiece(d.id); const rect = (el.querySelector('.photo') || el).getBoundingClientRect(); dismissSheets(); renderTabs(); renderBar(); fly(rect, tabsEl.querySelector('[data-view="bench"]'), visual(it)); toast(it.sold ? '품절이라 구매 금액에서는 빠져요' : `${it.name} 가져왔어요`); },
     sheet: d => { if (d.type === 'check') autoPlan(); openSheet(d.type, d.id || null); }, closeSheet,
     priceCap: d => { state.priceCap = Number(d.v); render({keepScroll: true}); buzz(6); },
-    budgetToggle: () => { if (budget.only) { budget.only = false; store.set(KEYS.budget, budget); renderSheets(true); render({keepScroll: true}); } else if (budget.amount) { budget.only = true; store.set(KEYS.budget, budget); renderSheets(true); render({keepScroll: true}); } else openSheet('budget'); },
+    budgetToggle: () => { if (budget.only) { budget.only = false; store.set(KEYS.budget, budget); renderSheets(true); render({keepScroll: true}); toast('예산 보기를 껐어요'); } else if (budget.amount) { budget.only = true; store.set(KEYS.budget, budget); renderSheets(true); render({keepScroll: true}); } else openSheet('budget'); },
     budgetOnly: () => { budget.only = !budget.only; store.set(KEYS.budget, budget); renderSheets(true); render({keepScroll: true}); },
-    saveBudget: () => { const a = Number(document.getElementById('bg-amt')?.value) || 0, dd = clamp(Math.round(Number(document.getElementById('bg-day')?.value) || 25), 1, 31); budget = {...budget, amount: a * 10000, payday: dd, only: a > 0}; store.set(KEYS.budget, budget); dismissSheets(); render({keepScroll: true}); toast(a ? `예산을 ${a}만원으로 정했어요` : '예산을 껐어요'); },
+    saveBudget: () => { const a = readNum('bg-amt'); if (!a) { toast('금액을 입력해 주세요'); return; } budget = {...budget, amount: a * 10000, only: true}; store.set(KEYS.budget, budget); dismissSheets(); render({keepScroll: true}); toast(`${a}만원 안에서 보여 드릴게요`); },
     addLook: d => { if (!isSaved(d.id)) { state.look.push({id: d.id, folder: null}); saveLook(); } state.sheets.pop(); openSheet('folders', d.id); },
-    removeLook: d => { state.look = state.look.filter(e => e.id !== d.id); saveLook(); dismissSheets(); render({keepScroll: true}); toast('찜에서 뺐어요.'); },
+    removeLook: d => { state.look = state.look.filter(e => e.id !== d.id); saveLook(); dismissSheets(); render({keepScroll: true}); toast('담은 옷에서 뺐어요'); },
     chooseFolder: d => { const e = state.look.find(x => x.id === d.id); e.folder = d.name || null; saveLook(); renderSheets(true); },
     doneFolder: () => { dismissSheets(); tab('my'); state.myTab = 'stash'; render(); },
     importArchive: () => { const ids = [...sheetsEl.querySelectorAll('input:checked')].map(i => i.value); if (!ids.length) return; ids.forEach(id => { if (!isSaved(id)) state.look.push({id, folder: null}); }); saveLook(); dismissSheets(); toast(`찜에 옷 ${ids.length}개를 담았어요.`); },
@@ -1298,7 +1556,7 @@
     setBudget: d => { session.budget = Number(d.v) || 0; persistSession(); dismissSheets(); repaintBench(); },
     openLookRec: d => { const l = looks.find(x => x.id === d.id); if (!l) return; const ok = o => Object.fromEntries(W.slots.map(sl => [sl.id, W.item(o?.[sl.id]) ? o[sl.id] : null])); session = newSession({slots: ok(l.slots), original: ok(l.original), personId: people[l.personId] ? l.personId : null, name: l.name || '', mode: l.mode === 'clone' ? 'clone' : 'mix', held: new Set(l.held || []), holdWhy: l.holdWhy || {}, budget: l.budget || 0, lookId: l.id, savedAt: l.savedAt || 0, decidedAt: l.decidedAt || 0}); persistSession(); state.benchSel = null; state.benchNote = ''; openPlan(); },
     openOrigin: () => { const pid = session?.personId, idx = pid ? W.outfits(pid).findIndex(o => o.name === session.name) : -1; if (idx >= 0) openLookView(pid, idx, lastTap); else toast('원본 LOOK을 찾지 못했어요'); },
-    openReason: d => openReason(d.id),
+    toggleLike: d => { const had = isSaved(d.id); if (had) state.look = state.look.filter(e => e.id !== d.id); else state.look.push({id: d.id, folder: null, savedAt: Date.now()}); saveLook(); renderSheets(true); if (state.route.view === 'my') render({keepScroll: true}); else renderTabs(); toast(had ? '찜을 뺐어요' : '찜했어요'); buzz(6); },
     pickReason: d => { if (!state.reasonDraft) return; state.reasonDraft.reason = state.reasonDraft.reason === d.v ? '' : d.v; renderSheets(true); buzz(6); },
     saveReason: d => {
       const dr = state.reasonDraft || {reason: '', note: ''};
@@ -1335,12 +1593,14 @@
     calJump: d => { const [y, m] = d.date.split('-').map(Number); state.cal = {y, m: m - 1, sel: d.date}; render({keepScroll: true}); }
   };
   const CHANGE = {
+    weekFiles: el => { const wk = state.week || (state.week = {files: [], phase: 'pick'}); [...el.files].forEach(f => { if (wk.files.length < 20) wk.files.push({url: URL.createObjectURL(f), name: f.name, size: f.size}); }); el.value = ''; renderSheets(true); },
+    codiName: el => { session.name = el.value.trim().slice(0, 20); state.nameEdit = false; persistSession(); renderSheets(true); },
     buy: el => { if (session.rolling) return; el.checked ? session.held.delete(el.dataset.id) : session.held.add(el.dataset.id); session.saved = false; persistSession(); repaintBench('buy-' + el.dataset.id); },
     importCount: () => { const n = sheetsEl.querySelectorAll('input:checked').length, b = $('import-btn'); b.disabled = !n; b.textContent = n ? `선택한 옷 ${n}개를 담기` : '선택한 옷을 담기'; }
   };
   const SUBMIT = {
     saveProfile: form => {
-      const fd = new FormData(form); state.draft.height = fd.get('height') ?? ''; state.draft.weight = fd.get('weight') ?? '';
+      const fd = new FormData(form); state.draft.height = fd.get('height') ?? ''; state.draft.weight = fd.get('weight') ?? ''; { const bg = Math.max(0, Math.round(Number(fd.get('budget')) || 0)); budget = {...budget, amount: bg * 10000, only: bg > 0}; store.set(KEYS.budget, budget); }
       profile = normalizeProfile(state.draft); store.set(KEYS.profile, profile);
       finishOnboarding(true);
     },
@@ -1357,6 +1617,34 @@
     state.step = 0; state.history.length = 0; state.route = {view: 'explore'}; state.explore = {level: 'universe', core: 'clean', person: null}; state.enter = 'in'; render();
   }
 
+  /* 썸네일 꾹 누르기 → 이모지 툴팁. 이모지 하나 누르면 찜 완료(이유 = 그 이모지) */
+  let follows = new Set((() => { const r = store.get('otgalpi.v3.follow'); return Array.isArray(r) ? r : []; })());
+  /* 탐색 화면 스킨: 폴더(desk)가 기본, 행성(planet)은 ?skin=planet 으로 그대로 남겨 둔다 */
+  const SKIN = (() => { try { const q = new URLSearchParams(location.search).get('skin'); if (q === 'planet' || q === 'desk') localStorage.setItem('otgalpi.v3.skin', q); return localStorage.getItem('otgalpi.v3.skin') === 'planet' ? 'planet' : 'desk'; } catch { return 'desk'; } })();
+  const EN_NAME = {clean: 'Clean Girl', office: 'Office Core', senior: 'Eclectic Grandpa', minimal: 'Demure', vintage: 'Granola Core'};
+  const deskCore = () => cores.find(c => c.id === state.explore.core) || cores[0];
+  const deskDate = () => { const d = new Date(), m = d.getMonth() + 1, w = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][d.getDay()], sea = m >= 3 && m <= 5 ? 'MILD' : m >= 6 && m <= 8 ? 'WARM' : m >= 9 && m <= 11 ? 'CHILLY' : 'COLD'; return `${String(m).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} ${w} · ${sea}`; };
+  function setDeskTitle(id) { const c = cores.find(x => x.id === id) || deskCore(), el = document.getElementById('desk-title'); if (el) { el.querySelector('b').textContent = EN_NAME[c.id] || c.name; el.dataset.core = c.id; } }
+  const EMOJI = [['😍', '그냥 예뻐서요'], ['🛒', '곧 살 거예요'], ['💸', '가격 내리면 살래요'], ['👗', '코디 참고용이에요'], ['😥', '사이즈가 걱정돼요']];
+  function closeEmoji() { document.getElementById('emoji-tip')?.remove(); }
+  function quickSave(id) {
+    closeEmoji(); const it = W.item(id); if (!it) return;
+    const cur = state.look.find(e => e.id === id)?.reason, tip = document.createElement('div');
+    tip.id = 'emoji-tip'; tip.setAttribute('role', 'menu'); tip.setAttribute('aria-label', '담기 이모지');
+    tip.innerHTML = EMOJI.map(([em, label]) => `<button type="button" role="menuitem" data-r="${esc(label)}" aria-label="${esc(label)}" aria-pressed="${cur === label}">${em}</button>`).join('');
+    document.body.appendChild(tip);
+    const w = tip.offsetWidth, x = Math.min(Math.max(lastTap.x - w / 2, 8), window.innerWidth - w - 8), y = Math.max(lastTap.y - 70, 8);
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+    tip.addEventListener('click', ev => {
+      const b = ev.target.closest('button'); if (!b) return; ev.stopPropagation();
+      const reason = b.dataset.r, e = state.look.find(x2 => x2.id === id);
+      if (e && e.reason === reason) { state.look = state.look.filter(x2 => x2.id !== id); toast('담은 옷에서 뺐어요'); }
+      else if (e) { e.reason = reason; toast(`${b.textContent} 담았어요`); }
+      else { state.look.push({id, folder: null, savedAt: Date.now(), reason}); toast(`${b.textContent} 담았어요`); }
+      saveLook(); buzz(10); closeEmoji(); if (state.route.view === 'my') render({keepScroll: true}); else renderTabs();
+    });
+    setTimeout(() => { const off = ev => { if (!ev.target.closest('#emoji-tip')) { closeEmoji(); document.removeEventListener('pointerdown', off, true); } }; document.addEventListener('pointerdown', off, true); }, 0);
+  }
   let lp = null, lpFired = false;
   const LP_SEL = '.fcard[data-id], .item[data-id], .pc[data-id], .pc2[data-id], .hanger[data-id], .seed[data-id]';
   const lpClear = () => { if (lp) { clearTimeout(lp.t); lp = null; } };
@@ -1385,9 +1673,24 @@
   });
 
   /* ── 시작 ───────────────────────────────── */
+  /* 시연용 데이터: 주소 뒤에 ?demo=1 (처음 한 번) 또는 ?demo=reset (다시 채우기) */
+  function seedDemo() {
+    const mode = new URLSearchParams(location.search).get('demo'); if (!mode) return;
+    if (mode !== 'reset' && store.raw('otgalpi.v3.demoSeeded') === '1') return;
+    const now = Date.now(), day = 864e5, mine = new Set(W.owned());
+    const cat = W.catalog.filter(i => !mine.has(i.id)), live = cat.filter(i => !i.sold), sold = cat.filter(i => i.sold);
+    const pick = [...live.slice(0, 5), ...sold.slice(0, 1)], ages = [2, 5, 12, 34, 81, 20], why = [reasons[1], reasons[3], reasons[0], '', reasons[2], ''];
+    state.look = pick.map((it, i) => ({id: it.id, folder: null, reason: why[i] || '', note: '', savedAt: now - ages[i] * day, seenAt: 0})); saveLook();
+    const srcs = [['muse', 0], ['muse', 1], ['senior', 0], ['work', 0], ['senior', 1]];
+    looks = srcs.map(([pid, i], n) => { const o = W.outfits(pid)[i]; if (!o) return null; const slots = {...emptySlots(), ...o.slots}, id = 'look-demo' + n; return {slots, original: {...slots}, personId: pid, name: o.name, mode: 'clone', held: [], holdWhy: {}, budget: null, lookId: id, id, savedAt: now - (n + 1) * day, updatedAt: now - (n + 1) * day, decidedAt: 0}; }).filter(Boolean);
+    store.set(KEYS.looks, looks); try { localStorage.removeItem(KEYS.bench); } catch { /* 저장소 없음 */ }
+    store.set(KEYS.budget, {amount: 0, payday: 25, only: false}); budget = {amount: 0, payday: 25, only: false};
+    store.set('otgalpi.v3.demoSeeded', '1');
+    try { history.replaceState(null, '', location.pathname); } catch { /* 주소 변경 불가 */ }
+  }
   async function boot() {
     try { const r = await fetch('assets/gen/manifest.json', {cache: 'no-cache'}); if (r.ok) GEN = new Map((await r.json()).map(f => [f.replace(/\.[^.]+$/, ''), f])); } catch { /* 생성 이미지 없음 */ }
-    loadSession(); render();
+    seedDemo(); sweepExpired(); loadSession(); render();
   }
   boot();
 })();
