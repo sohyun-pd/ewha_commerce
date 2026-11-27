@@ -2,6 +2,7 @@
   "name": "otgalpi",
   "private": true,
   "scripts": {
-    "start": "node prototype/serve.cjs"
+    "start": "node prototype/serve.cjs",
+    "build": "node scripts/build-manifest.cjs"
   }
 }
