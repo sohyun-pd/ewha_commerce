@@ -1,5 +1,7 @@
 # 옷갈피 시연 범위
 
+> **이 문서는 v20 이전 기준입니다. 현재 버전은 [current-spec.md](current-spec.md)를 보세요.**
+
 [모바일 프로토타입](../../prototype/app/index.html)의 코드 기준입니다. 실제 클릭 결과는 [시연 검증 시나리오](test-scenarios.md)에 기록합니다.
 
 | 경험 | 현재 시연 범위 |

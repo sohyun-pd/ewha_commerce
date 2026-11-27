@@ -470,7 +470,7 @@
     state.geoSel = id;
     document.querySelectorAll('.tp.main').forEach(e => e.classList.toggle('on', e.dataset.core === id));
     document.querySelectorAll('.gcard').forEach(e => e.classList.toggle('on', e.id === 'gc-' + id));
-    centerGcard(id); setDeskTitle(id);
+    centerGcard(id);
     const sc = $('teemap'), t = TEE[id]; if (sc && t) sc.scrollTo({left: t[0] * .82 - sc.clientWidth / 2, top: (t[1] + 170) * .82 - 330, behavior: RM ? 'auto' : 'smooth'}); buzz(6);
   }
   function mountTee() {
@@ -503,13 +503,15 @@
         <div class="sp sp-neb" aria-hidden="true"><i class="n1"></i><i class="n2"></i><i class="n3"></i></div>
         <div class="sp sp-s1" id="s1" aria-hidden="true"></div><div class="sp sp-s2" id="s2" aria-hidden="true"></div><div class="sp sp-s3" id="s3" aria-hidden="true"></div>
         <div class="field" id="field" role="group" aria-label="무드 우주 · 끌어서 둘러보고 행성을 누르면 들어가요">${cores.map((c, i) => `<button type="button" class="pl" data-i="${i}" style="--sz:${c.ws}px;--g:${['#b9c9dc', '#d1d1d6', '#c8d0d8', '#ced3dc', '#d1d1d6'][i % 5]};--d:${(-i * 1.3).toFixed(1)}s" aria-label="${esc(c.name)} 무드"><span class="in"><span class="bob"><i class="ring"></i><span class="ball">${coreImg(c)}</span><i class="moon"></i><span class="fold" aria-hidden="true"><i class="fc a">${coreImg(cores[(i + 1) % cores.length])}</i><i class="fc b">${coreImg(c)}</i><i class="fc c">${coreImg(cores[(i + 2) % cores.length])}</i><span class="ff"><small>*${esc(c.name)}</small><em>${c.count}</em><u>↗</u></span></span></span><b class="pn">${esc(c.name)}</b><span class="pf" aria-hidden="true">${faces5(c)}<em>${c.count}명</em></span></span></button>`).join('')}
+        ${[['scene-muse-afternoon', 'girl', 'ootd_1126.jpg', -150, -120, 64], ['scene-senior-vintage', 'senior', 'thrift.jpg', 190, 30, 62], ['scene-work-weekday', 'work', 'weekday.jpg', -60, 190, 58]].map(([b, lg, name, x, y, w]) => `<span class="dp" data-x="${x}" data-y="${y}" style="--w:${w}px" aria-hidden="true"><span class="dpi">${pic(b, lg, '50% 25%')}</span><em>${name}</em></span>`).join('')}
           ${cores.map((c, i) => `<button type="button" class="ptr" data-i="${i}" tabindex="-1" aria-label="${esc(c.name)}(으)로 이동"><span class="ph2">${coreImg(c)}</span><i></i></button>`).join('')}</div>
         ${uniTopHtml()}
         <div class="results" id="results" aria-live="polite"></div>
         <p class="uhint" id="uhint">끌어서 둘러봐요</p>
-        <div class="desk-title" id="desk-title" data-core="${deskCore().id}" aria-hidden="true"><b>${EN_NAME[deskCore().id]}</b><em>${deskDate()}</em></div>
+        <div class="desk-title" id="desk-title" data-core="${deskCore().id}" aria-hidden="true"><small>Today is</small><b><span class="t">${EN_NAME[deskCore().id]}</span><i class="h h1"></i><i class="h h2"></i><i class="h h3"></i><i class="h h4"></i><svg class="cur" viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.8L9 19z"/></svg></b><span class="sub">(${deskCore().desc})</span><em>${deskDate()}</em></div>
         <div class="geo-chips">${uniChipsHtml(false)}</div>
-        <section class="mapsheet" aria-label="무드 목록"><i class="grip" aria-hidden="true"></i><header><h3>지금 뜨는 무드 <small>${cores.length}</small></h3></header><div class="gcards" id="gcards">${cores.slice().sort((x, y) => (follows.has(y.id) ? 1 : 0) - (follows.has(x.id) ? 1 : 0)).map(geoCard).join('')}</div></section></div>`;
+        <button type="button" class="sheet-fab" data-act="moodList" aria-label="무드 목록 열기">무드 목록</button>
+        <section class="mapsheet" aria-label="무드 목록"><button type="button" class="grip" data-act="moodList" aria-label="무드 목록 닫기"></button><header><h3>지금 뜨는 무드 <small>${cores.length}</small></h3></header><div class="gcards" id="gcards">${cores.slice().sort((x, y) => (follows.has(y.id) ? 1 : 0) - (follows.has(x.id) ? 1 : 0)).map(geoCard).join('')}</div></section></div>`;
     }
     if (ex.level === 'core') {
       const c = cores.find(x => x.id === ex.core);
@@ -1266,10 +1268,11 @@
     const nearest = (x, y) => P.reduce((bi, p, i) => Math.hypot(p.x - x, p.y - y) < Math.hypot(P[bi].x - x, P[bi].y - y) ? i : bi, 0);
     const setFocus = i => {
       if (i === focus) return; focus = i; const c = cores[i]; state.explore.core = c.id; buzz(6);
-      document.querySelectorAll('.gcard').forEach(e => e.classList.toggle('on', e.id === 'gc-' + c.id)); centerGcard(c.id); setDeskTitle(c.id);
+      document.querySelectorAll('.gcard').forEach(e => e.classList.toggle('on', e.id === 'gc-' + c.id)); centerGcard(c.id);
     };
+    const decos = [...field.querySelectorAll('.dp')];
     const paint = () => {
-      const w = field.clientWidth, h = field.clientHeight, cx = w / 2, cy = SKIN === 'desk' ? 90 + Math.max(0, h - 90 - 262 - 118) / 2 : 96 + Math.max(0, h - 96 - 262) / 2, k = clamp((h - 96 - 262 - 24) / 215, .58, 1.05);
+      const w = field.clientWidth, h = field.clientHeight, cx = w / 2, cy = SKIN === 'desk' ? 215 + Math.max(0, h - 215 - 210) / 2 : 96 + Math.max(0, h - 96 - 262) / 2, k = clamp((h - 96 - 262 - 24) / 215, .58, 1.05);
       P.forEach((p, i) => {
         const dx = p.x - ox, dy = p.y - oy, dist = Math.hypot(dx, dy), sc = (.72 + .46 * Math.exp(-(dist * dist) / (2 * 150 * 150))) * k;
         const sx = cx + dx * k, sy = cy + dy * k, el = els[i];
@@ -1279,6 +1282,7 @@
         pt.classList.toggle('show', off);
         if (off) { const px = clamp(sx, 30, w - 30), py = clamp(sy, 112, h - 170); pt.style.transform = `translate3d(${(px - 22).toFixed(1)}px, ${(py - 22).toFixed(1)}px, 0)`; pt.style.setProperty('--a', Math.atan2(sy - py, sx - px) + 'rad'); }
       });
+      decos.forEach(d => { const dx = Number(d.dataset.x) - ox, dy = Number(d.dataset.y) - oy; d.style.transform = `translate3d(${(cx + dx * k - 30).toFixed(1)}px, ${(cy + dy * k - 40).toFixed(1)}px, 0)`; });
       layers.forEach((l, k) => { if (l) l.style.backgroundPosition = `${(-ox * [.08, .2, .42][k]).toFixed(1)}px ${(-oy * [.08, .2, .42][k]).toFixed(1)}px`; });
       if (neb) neb.style.transform = `translate3d(${(-ox * .05).toFixed(1)}px, ${(-oy * .05).toFixed(1)}px, 0)`;
       setFocus(nearest(ox, oy));
@@ -1473,6 +1477,7 @@
     weekDel: d => { const wk = state.week; if (!wk) return; wk.files.splice(Number(d.i), 1); renderSheets(true); },
     weekGo: () => { const wk = state.week; if (!wk || !wk.files.length) return; wk.phase = 'busy'; renderSheets(true); setTimeout(() => { wk.phase = 'done'; renderSheets(true); buzz(10); }, 1600); },
     weekReset: () => { state.week = {files: [], phase: 'pick'}; renderSheets(true); },
+    moodList: () => { const st = viewEl.querySelector('.stage'); if (st) { st.classList.toggle('sheet-open'); buzz(6); } },
     follow: d => { const c = cores.find(x => x.id === d.id); if (!c) return; const had = follows.has(d.id); if (had) follows.delete(d.id); else follows.add(d.id); store.set('otgalpi.v3.follow', [...follows]); renderSheets(true); render({keepScroll: true}); toast(had ? `${c.name} 팔로우를 취소했어요` : `${c.name} 팔로우했어요`); buzz(8); },
     holdDo: d => {
       const e = state.look.find(x => x.id === d.id), it = W.item(d.id); if (!e || !it) return;
@@ -1622,9 +1627,9 @@
   /* 탐색 화면 스킨: 폴더(desk)가 기본, 행성(planet)은 ?skin=planet 으로 그대로 남겨 둔다 */
   const SKIN = (() => { try { const q = new URLSearchParams(location.search).get('skin'); if (q === 'planet' || q === 'desk') localStorage.setItem('otgalpi.v3.skin', q); return localStorage.getItem('otgalpi.v3.skin') === 'planet' ? 'planet' : 'desk'; } catch { return 'desk'; } })();
   const EN_NAME = {clean: 'Clean Girl', office: 'Office Core', senior: 'Eclectic Grandpa', minimal: 'Demure', vintage: 'Granola Core'};
-  const deskCore = () => cores.find(c => c.id === state.explore.core) || cores[0];
+  const deskCore = () => { const f = [...follows].filter(id => cores.some(c => c.id === id)); return cores.find(c => c.id === f[f.length - 1]) || cores[0]; };
   const deskDate = () => { const d = new Date(), m = d.getMonth() + 1, w = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][d.getDay()], sea = m >= 3 && m <= 5 ? 'MILD' : m >= 6 && m <= 8 ? 'WARM' : m >= 9 && m <= 11 ? 'CHILLY' : 'COLD'; return `${String(m).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} ${w} · ${sea}`; };
-  function setDeskTitle(id) { const c = cores.find(x => x.id === id) || deskCore(), el = document.getElementById('desk-title'); if (el) { el.querySelector('b').textContent = EN_NAME[c.id] || c.name; el.dataset.core = c.id; } }
+  function setDeskTitle() { const c = deskCore(), el = document.getElementById('desk-title'); if (el) { el.querySelector('.t').textContent = EN_NAME[c.id] || c.name; el.querySelector('.sub').textContent = `(${c.desc})`; el.dataset.core = c.id; } }
   const EMOJI = [['😍', '그냥 예뻐서요'], ['🛒', '곧 살 거예요'], ['💸', '가격 내리면 살래요'], ['👗', '코디 참고용이에요'], ['😥', '사이즈가 걱정돼요']];
   function closeEmoji() { document.getElementById('emoji-tip')?.remove(); }
   function quickSave(id) {

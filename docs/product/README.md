@@ -1,5 +1,7 @@
 # 옷갈피 제품 인수인계
 
+> **현재 버전의 기준 문서는 [current-spec.md](current-spec.md)입니다.** 기획 의도는 [intent.md](intent.md), 바뀐 과정은 [../history/README.md](../history/README.md), 결정·규칙은 [decisions.md](decisions.md). 아래 본문은 v20 이전 기준이라 참고용입니다.
+
 처음 맡는 사람은 [프로젝트 실행 방법](../../README.md#실행)으로 앱을 열고, 아래 업무 흐름을 한 번 실행합니다. 이전 대화에서 나온 결정과 구현 범위를 이 문서에 정리했습니다.
 
 ## 현재 구현

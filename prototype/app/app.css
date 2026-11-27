@@ -1856,3 +1856,48 @@ header.top.home .brand { pointer-events: none; }
 .fold .ff u { width: 38px; height: 38px; font-size: 20px; }
 /* v80: 폴더를 행성 버튼 가운데에 맞춘다 (치우침 보정) */
 .stage[data-skin="desk"] .fold { inset: -26% -46% -14% -46%; left: 50%; right: auto; width: 192%; transform: translateX(-50%); }
+
+/* v82: 레퍼런스 그대로 — 작은 글라스 폴더 + 파일 이름이 붙은 사진, 가운데에 내 추구미 */
+.stage[data-skin="desk"] { background-color: #f7f7f7 !important; background-image: linear-gradient(rgba(28, 28, 30, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(28, 28, 30, .05) 1px, transparent 1px) !important; background-size: 38px 38px !important; }
+.stage[data-skin="desk"] .fold { inset: 0; left: 0; right: 0; width: 100%; transform: none; }
+.stage[data-skin="desk"] .fold .fc { border-width: 3px; border-radius: 10px; width: 40%; height: 64%; box-shadow: 0 4px 10px rgba(28, 28, 30, .18); }
+.stage[data-skin="desk"] .fold .ff { left: 4%; right: 4%; bottom: 6%; height: 50%; padding: 6px 8px; border-radius: 4px 14px 14px 14px; }
+.stage[data-skin="desk"] .fold .ff small, .stage[data-skin="desk"] .fold .ff em { display: none; }
+.stage[data-skin="desk"] .fold .ff u { width: 22px; height: 22px; right: 6px; bottom: 6px; font-size: 12px; box-shadow: 0 0 0 2px #fff; }
+.stage[data-skin="desk"] .pl .pn { display: block; top: calc(100% + 4px); padding: 0; background: none; box-shadow: none; font-size: 11px; font-weight: 500; color: #3a3a3c; text-shadow: 0 0 6px #f7f7f7; }
+.stage[data-skin="desk"] .pl.on .pn { background: none; box-shadow: none; color: #1c1c1e; font-size: 11px; font-weight: 700; }
+.dp { position: absolute; left: 0; top: 0; z-index: 4; width: var(--w); pointer-events: none; will-change: transform; }
+.dp .dpi { display: block; aspect-ratio: 3 / 4; overflow: hidden; background: #e8eaf0; box-shadow: 0 3px 10px rgba(28, 28, 30, .16); }
+.dp .dpi img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%; }
+.dp em { display: block; margin-top: 4px; font-style: normal; font-size: 9px; color: #3a3a3c; text-align: center; white-space: nowrap; }
+.stage[data-skin="planet"] .dp { display: none; }
+.desk-title { top: 188px; bottom: auto; gap: 0; z-index: 8; }
+.desk-title small { font-size: 34px; font-weight: 300; letter-spacing: -.04em; color: #1c1c1e; line-height: 1.1; }
+.desk-title b { position: relative; display: inline-block; margin: 2px 0 0; padding: 4px 16px 6px; border: 1px solid rgba(28, 28, 30, .55); font-size: 40px; font-weight: 500; letter-spacing: -.04em; text-transform: none; color: #1c1c1e; line-height: 1.1; }
+.desk-title b .h { position: absolute; width: 7px; height: 7px; background: #fff; border: 1px solid rgba(28, 28, 30, .7); }
+.desk-title b .h1 { left: -4px; top: -4px; } .desk-title b .h2 { right: -4px; top: -4px; } .desk-title b .h3 { left: -4px; bottom: -4px; } .desk-title b .h4 { right: -4px; bottom: -4px; }
+.desk-title b .cur { position: absolute; right: -16px; bottom: -22px; width: 26px; height: 26px; fill: #1c1c1e; stroke: #fff; stroke-width: 1.5; }
+.desk-title .sub { margin-top: 18px; font-size: 13px; line-height: 1.35; color: #1c1c1e; max-width: 240px; }
+.desk-title em { margin-top: 8px; padding: 0; background: none; font-size: 11px; letter-spacing: .08em; color: #7a7a80; }
+
+/* v82b: 제목을 위쪽에 두고, 폴더들은 그 아래 영역에서 돌아다닌다 */
+.desk-title { top: 92px; }
+.desk-title small { font-size: 28px; }
+.desk-title b { font-size: 34px; padding: 3px 14px 5px; }
+.desk-title .sub { margin-top: 14px; }
+
+/* v85: 무드 목록은 원할 때만 — 기본은 깨끗한 화면 */
+.stage[data-skin="desk"] .mapsheet { transform: translateY(104%); transition: transform .45s var(--spring); pointer-events: none; }
+.stage[data-skin="desk"].sheet-open .mapsheet { transform: none; pointer-events: auto; }
+.stage[data-skin="planet"] .sheet-fab { display: none; }
+.sheet-fab { position: absolute; z-index: 44; left: 50%; bottom: 96px; transform: translateX(-50%); min-height: 38px; padding: 0 18px; border: 0; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px var(--hair), 0 8px 20px rgba(28, 28, 30, .12); font-size: 13.5px; font-weight: 650; color: var(--ink); transition: opacity .25s, transform .35s var(--spring); }
+.stage.sheet-open .sheet-fab { opacity: 0; pointer-events: none; transform: translateX(-50%) translateY(10px); }
+.mapsheet .grip { display: block; width: 44px; height: 24px; margin: 0 auto 4px; padding: 0; border: 0; background: none; position: relative; }
+.mapsheet .grip::after { content: ''; position: absolute; left: 3px; right: 3px; top: 9px; height: 5px; border-radius: 5px; background: rgba(17, 17, 20, .18); }
+
+/* v86: 앱을 열면 레퍼런스처럼 여백 많고 단순하게 */
+.stage[data-skin="desk"] { background-image: none !important; background-color: #fff !important; }
+.stage[data-skin="desk"] .ptr, .stage[data-skin="desk"] .uhint { display: none !important; }
+.desk-title .sub, .desk-title em { display: none; }
+.desk-title { top: 120px; }
+.search { box-shadow: 0 0 0 1px var(--hair) !important; background: #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

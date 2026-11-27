@@ -2,6 +2,8 @@
 
 ## 작업 시작
 
+**먼저 읽을 것(우선순위): [현재 버전 명세](docs/product/current-spec.md) → [기획 의도](docs/product/intent.md) → [결정·규칙](docs/product/decisions.md) → [작업 히스토리](docs/history/README.md).** 아래 옛 설명(UI 기준, 앱 구조)은 v20 이전이라 위 문서가 우선합니다. 앱은 탭 2개(탐색·옷장)이고 행성은 `?skin=planet`으로 보존돼 있습니다.
+
 [제품 인수인계](docs/product/README.md), [사용자 흐름](docs/user-flow.md), [UX 설계와 검토 기준](docs/product/ux-review.md)을 먼저 읽으세요. 옷갈피의 중심 과업은 공개 코디 한 벌을 가져와 보유 의류로 바꿔 보고, 내 옷과 찜을 섞어 새 조합을 만드는 것입니다. 투자리허설 폴더는 문서 구조와 작업 흐름의 참고 사례로만 사용합니다.
 
 ## 앱 구조

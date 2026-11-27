@@ -1,5 +1,7 @@
 # 옷갈피 UX 설계와 검토 기준
 
+> **이 문서는 v20 이전 기준입니다. 현재 버전은 [current-spec.md](current-spec.md)를 보세요.**
+
 화면을 고치기 전에 사용자가 하려는 일을 한 문장으로 적습니다. 이어서 어디서 시작하는지, 화면에서 어떤 이름을 찾아야 하는지, 행동 직후 어떤 결과를 확인하는지 적습니다. 같은 목적에 도달하는 데 버튼이 두 개 필요하다면 각각이 어떤 결정을 받는지 확인합니다. [Nielsen Norman Group 사용성 휴리스틱](https://www.nngroup.com/articles/ten-usability-heuristics/)
 
 ## 옷갈피에 적용한 기준

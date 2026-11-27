@@ -1,5 +1,7 @@
 # 옷갈피 유저 플로우
 
+> **이 문서는 v20 이전 기준입니다. 현재 버전은 [product/current-spec.md](product/current-spec.md)를 보세요.**
+
 [모바일 프로토타입](../prototype/app/index.html)의 화면과 동작을 기준으로 정리했습니다. 하단 탭은 **탐색 · MY · 조합** 세 개입니다.
 
 ## 남의 취향을 한 조각씩 가져오기
