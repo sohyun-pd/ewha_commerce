@@ -251,9 +251,14 @@
     return copySaved(saved);
   }
 
+  function deleteOutfit(id) {
+    const i = outfitsStore.findIndex(o => o.id === id); if (i < 0) return false;
+    outfitsStore.splice(i, 1); writeData(); return true;
+  }
+
   function savedOutfits() {
     return outfitsStore.map(copySaved);
   }
 
-  window.OtgalpiWardrobe = Object.freeze({slots, catalog, item, owned, toggleOwned, addOwned, outfits, pool, mix, similar, totals, saveOutfit, savedOutfits});
+  window.OtgalpiWardrobe = Object.freeze({slots, catalog, item, owned, toggleOwned, addOwned, outfits, pool, mix, similar, totals, saveOutfit, savedOutfits, deleteOutfit});
 })();
