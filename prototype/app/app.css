@@ -3664,6 +3664,40 @@ button.pd2-pt:active .pd2-ph { transform: scale(.96); }
 .pd2-price b, .pd2-bp b { font-weight: 700; letter-spacing: -.02em; }
 .pd2-brand, .pd2-pt small, .pd2-pt.me em { font-weight: 600; letter-spacing: -.01em; }
 .pd2-go { font-weight: 600; letter-spacing: -.01em; }
+
+/* 이번 주 스타일: 기존 옷장과 주간 기록에서 같은 시트로 진입 */
+.weekly-entry { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:4px 16px 18px; padding:15px 16px; border-radius:18px; background:#f5f6f8; }
+.weekly-entry div { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.weekly-entry b { font-size:15px; font-weight:650; letter-spacing:-.02em; }
+.weekly-entry small { color:#858a93; font-size:12px; }
+.weekly-entry button { flex:none; border:0; background:#fff; border-radius:999px; padding:10px 14px; font-size:13px; font-weight:600; letter-spacing:-.01em; }
+.weekly-sheet { padding:8px 0 12px; color:#1d1d1f; }
+.weekly-sheet h2 { font-size:24px; line-height:1.3; font-weight:650; letter-spacing:-.025em; }
+.weekly-kicker { color:#858a93; font-size:13px; margin-bottom:12px; }
+.weekly-copy, .weekly-scope { color:#777d86; font-size:14px; line-height:1.5; margin-top:10px; }
+.weekly-empty { margin:20px 0 12px; padding:28px 16px; background:#f6f6f8; border-radius:18px; text-align:center; color:#858a93; font-size:14px; }
+.weekly-add { display:flex; justify-content:space-between; align-items:center; margin-top:16px; padding:15px 16px; border-radius:14px; background:#f6f6f8; font-size:14px; font-weight:600; cursor:pointer; }
+.weekly-add small { color:#969aa3; font-size:12px; font-weight:400; }
+.weekly-demo { margin-top:16px; color:#858a93; font-size:12px; line-height:1.5; }
+.weekly-report .weekly-demo { margin:12px 0 22px; }
+.weekly-report-row { display:flex; flex-direction:column; gap:6px; padding:15px 0; border-bottom:1px solid #f0f1f3; }
+.weekly-report-row span, .weekly-advice small { font-size:13px; color:#858a93; }
+.weekly-report-row b { font-size:16px; font-weight:600; letter-spacing:-.015em; }
+.weekly-advice { margin:20px 0 28px; padding:18px; border-radius:16px; background:#f6f6f8; }
+.weekly-advice p { margin-top:6px; font-size:15px; line-height:1.5; }
+.weekly-report h3 { font-size:16px; font-weight:650; margin-bottom:12px; }
+.weekly-recommend { width:100%; display:flex; align-items:center; gap:12px; text-align:left; padding:0; background:none; border:0; }
+.weekly-recommend > span { width:56px; height:56px; border-radius:14px; overflow:hidden; flex:none; }
+.weekly-recommend div { display:flex; flex:1; flex-direction:column; gap:4px; }
+.weekly-recommend b { font-size:15px; font-weight:600; }.weekly-recommend small { color:#858a93; font-size:12px; }.weekly-recommend i { font-style:normal; font-size:25px; color:#a5a9b0; }
+.weekly-retry { margin-top:12px; }
+.weekly-busy { min-height:300px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+.weekly-busy p,.weekly-busy small { margin-top:10px; color:#858a93; font-size:13px; }
+.weekly-orbit { position:relative; width:88px; height:88px; margin-bottom:24px; border:1px solid #d7dbe2; border-radius:50%; animation:weekly-rotate 5s linear infinite; }
+.weekly-orbit i { position:absolute; width:11px; height:11px; border-radius:50%; background:#aab9cd; top:3px; left:18px; }.weekly-orbit i:nth-child(2){top:62px;left:6px;background:#cad2df}.weekly-orbit i:nth-child(3){top:48px;left:77px;background:#8fa4be}
+@keyframes weekly-rotate { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce) { .weekly-orbit { animation:none; } }
+.cal2.wk .weekly-entry { margin:12px 0 20px; }
 .pd2-like:active { transform: scale(.92); }
 .pd2-like[aria-pressed="true"] { color: #ff3b5c; background: #fff0f3; }
 

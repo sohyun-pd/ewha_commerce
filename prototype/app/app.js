@@ -807,7 +807,7 @@
       : `<div class="wn-fab" id="wn-dock"><button type="button" class="wn-round" data-act="go" data-view="archive" aria-label="지난 기록"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 12a8.500 8.500 0 1 0 2.600-6.100M3.500 4.500v4h4M12 7.500V12l3 2" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
     const chips = ['살', '코디'].length && EMOJI.some(([em]) => cnt[em]) ? `<div class="fx-chips" role="group" aria-label="내 폴더">${EMOJI.filter(([em]) => cnt[em]).map(([em]) => `<button type="button" class="fx-c${fSel === em ? ' on' : ''}" data-act="wFolder" data-v="${fSel === em ? '' : em}" data-em="${em}" aria-pressed="${fSel === em}"><b>${folderGlyph(em)}</b><span class="fx-cn">${fname(em)}</span><small>${cnt[em]}</small></button>`).join('')}${cnt['—'] ? `<button type="button" class="fx-c${fSel === '—' ? ' on' : ''}" data-act="wFolder" data-v="${fSel === '—' ? '' : '—'}"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3v3.500c0 1.600 1 2.700 2.400 3.600L12 11l1.600-.9C15 9.200 16 8.100 16 6.500V3M8 21v-3.500c0-1.600 1-2.700 2.400-3.600L12 13l1.600.9C15 14.800 16 15.900 16 17.500V21" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>미분류</span><small>${cnt['—']}</small></button>` : ''}</div>` : '';
     const fold = (v, label, n) => `<button type="button" class="fx-f${wv === v ? ' on' : ''}" data-act="wView" data-v="${v}" aria-pressed="${wv === v}"><svg viewBox="0 0 64 52" aria-hidden="true"><defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fc4f5"/><stop offset="1" stop-color="#6a9fe6"/></linearGradient></defs><path d="M4 9a5 5 0 0 1 5-5h14l6 6h26a5 5 0 0 1 5 5v28a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="#86b2ee"/><path d="M4 18a5 5 0 0 1 5-5h46a5 5 0 0 1 5 5v22a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="url(#fg)"/></svg><span>${label}</span><small>${n}</small></button>`;
-    return `<section class="wardrobe ph" aria-label="옷장">${(() => { const last = ootdList()[0], nWish = wishAll.length, nm = 128 + (hash(closetName()) % 200); return `<header class="uhead wm-head">${avatarBtn(closetAvatar() ? `<img src="${closetAvatar()}" alt="">` : last ? `<img src="${last.img}" alt="">` : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.500" r="3.800" fill="none" stroke="currentColor" stroke-width="1.900"/><path d="M4.500 20c.9-3.600 3.800-5.500 7.500-5.500s6.600 1.900 7.500 5.500" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"/></svg>')}<div><h1><button type="button" class="wm-name" data-act="nameEdit" aria-label="옷장 이름 바꾸기"><span>${esc(closetName())}</span></button></h1><p class="pf-st"><b>${nm}</b>팔로워<b>${nWish}</b>찜<b>${W.savedOutfits().length}</b>코디</p><button type="button" class="wm-edit" data-act="editProfile">내 정보 수정</button></div><button type="button" class="wm-share wm-pick${sel ? ' on' : ''}" data-act="wSelect" aria-label="${sel ? '코디하기 취소' : '코디하기'}" aria-pressed="${sel ? 'true' : 'false'}">${sel ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500a2 2 0 1 0-2-2M12 6.500v2L3.500 15a1.500 1.500 0 0 0 .9 2.700h15.200a1.500 1.500 0 0 0 .9-2.700L12 8.500" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg>'}<small>${sel ? '취소' : '코디하기'}</small></button></header>`; })()}<div class="fx-win">
+    return `<section class="wardrobe ph" aria-label="옷장">${(() => { const last = ootdList()[0], nWish = wishAll.length, nm = 128 + (hash(closetName()) % 200); return `<header class="uhead wm-head">${avatarBtn(closetAvatar() ? `<img src="${closetAvatar()}" alt="">` : last ? `<img src="${last.img}" alt="">` : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.500" r="3.800" fill="none" stroke="currentColor" stroke-width="1.900"/><path d="M4.500 20c.9-3.600 3.800-5.500 7.500-5.500s6.600 1.900 7.500 5.500" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"/></svg>')}<div><h1><button type="button" class="wm-name" data-act="nameEdit" aria-label="옷장 이름 바꾸기"><span>${esc(closetName())}</span></button></h1><p class="pf-st"><b>${nm}</b>팔로워<b>${nWish}</b>찜<b>${W.savedOutfits().length}</b>코디</p><button type="button" class="wm-edit" data-act="editProfile">내 정보 수정</button></div><button type="button" class="wm-share wm-pick${sel ? ' on' : ''}" data-act="wSelect" aria-label="${sel ? '코디하기 취소' : '코디하기'}" aria-pressed="${sel ? 'true' : 'false'}">${sel ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500a2 2 0 1 0-2-2M12 6.500v2L3.500 15a1.500 1.500 0 0 0 .9 2.700h15.200a1.500 1.500 0 0 0 .9-2.700L12 8.500" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg>'}<small>${sel ? '취소' : '코디하기'}</small></button></header>`; })()}${weeklyEntry(new Date())}<div class="fx-win">
       <div class="fx-body"><aside class="fx-side">${fold('all', '전체', mine.length + wish.length)}${fold('mine', '내 옷', mine.length)}${fold('wish', '찜', wish.length)}${fold('fits', '코디', W.savedOutfits().length)}</aside>
       <div class="fx-main">${(() => { const n = sel || wv === 'fits' || !wishAll.length || state.tidyHidden ? 0 : tidyPlan().why.size; if (!n) return ''; const seen = state.tidyShown ? ' seen' : ''; state.tidyShown = true; return `<button type="button" class="fx-tidy${seen}" data-act="tidyOpen" aria-label="찜 정리 제안 ${n}개 보기, 먼털이 등장">${dotIcon(DOT_DUSTER, 'duster', true)}<span class="bub">먼털이 등장...!</span></button><button type="button" class="fx-tidy-x" data-act="tidyHide" aria-label="먼털이 잠깐 치우기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/></svg></button>`; })()}${chips}${wv === 'fits' ? `<div class="fx-grid fo-grid" id="ph-grid" data-cols="2" style="--c:2">${(() => { const os = W.savedOutfits(); return os.length ? os.map((o, i) => { const its2 = W.slots.map(sl => W.item(o.slots[sl.id])).filter(Boolean), buy = its2.filter(x => !owned(x) && !x.sold).reduce((t, x) => t + ((offersOf(x)[0] || x).price), 0); return `<button type="button" class="fo" data-act="fitOpen" data-i="${i}" aria-label="${esc(o.name)} 열기"><span class="fo-ph">${its2.slice(0, 4).map(x => `<span>${cutImg(x)}</span>`).join('')}</span><span class="fo-n"><b>${esc(o.name)}</b><small>${buy ? won(buy) : '전부 내 옷'}</small></span></button>`; }).join('') : '<p class="wempty">저장한 코디가 없어요</p>'; })()}</div>` : `<div class="fx-grid${sel ? ' selecting' : ''}" id="ph-grid" data-cols="${cols}" style="--c:${cols}">${list.length ? list.map(cell).join('') : '<p class="wempty">보여 줄 옷이 없어요</p>'}</div>`}</div></div>
       <div class="fx-foot">${wv === 'fits' ? `${W.savedOutfits().length}개 코디` : `${list.length}개 항목${wv === 'wish' ? '' : `, 찜 ${wish.length}`}`}</div></div>${dock}</section>`;
@@ -820,6 +820,42 @@
   }
   /* 내가 올린 OOTD (사진은 작게 줄여 브라우저에 저장) */
   const OOTD_KEY = 'otgalpi.v3.ootds', ootdList = () => { const v = store.get(OOTD_KEY); return Array.isArray(v) ? v : []; };
+  const WEEK_REPORTS_KEY = 'otgalpi.v3.weeklyReports';
+  const weekDateKey = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  function weekPeriod(date) {
+    const d = new Date(date.getFullYear(), date.getMonth(), date.getDate()), start = new Date(d);
+    start.setDate(d.getDate() - (d.getDay() + 6) % 7);
+    const end = new Date(start); end.setDate(start.getDate() + 6);
+    return {start, end, key: weekDateKey(start), label: `${start.getMonth()+1}월 ${start.getDate()}일 – ${end.getMonth()+1}월 ${end.getDate()}일`};
+  }
+  function weekRecords(period) {
+    return ootdList().filter(o => {
+      const date = o.y && o.m && o.d ? new Date(o.y, o.m-1, o.d) : new Date(o.ts);
+      return o.img && Number.isFinite(date.getTime()) && weekDateKey(date) >= period.key && weekDateKey(date) <= weekDateKey(period.end);
+    }).map(o => ({url:o.img, recordId:o.id, items:Array.isArray(o.items) ? o.items : [], core:o.core || 'clean'}));
+  }
+  function weeklyEntry(date, scope = 'current') {
+    const period = weekPeriod(date), n = weekRecords(period).length;
+    return `<div class="weekly-entry"><div><b>이번 주 스타일</b><small>기록한 착장 ${n}개</small></div><button type="button" data-act="weekOpen" data-scope="${scope}">내 스타일 분석하기</button></div>`;
+  }
+  function weeklySheet() {
+    const wk = state.week, period = wk.period, reports = store.get(WEEK_REPORTS_KEY) || {}, report = reports[period.key];
+    const range = esc(period.label), title = '이번 주 스타일';
+    if (wk.phase === 'busy') return [title, `<div class="weekly-sheet weekly-busy"><p class="weekly-kicker">${range}</p><div class="weekly-orbit" aria-hidden="true"><i></i><i></i><i></i></div><h2>스타일을 살펴보고 있어요</h2><p>선택한 착장 ${wk.files.length}장을 정리하고 있어요</p><small>시연용 결과를 준비하고 있어요</small></div>`];
+    if (wk.phase === 'done' && report) {
+      const rec = cores.find(c => c.id === report.recommend) || cores[0];
+      return [title, `<div class="weekly-sheet weekly-report"><p class="weekly-kicker">${range} · 착장 ${report.count}개</p><h2>이번 주 스타일 리포트</h2><p class="weekly-demo">시연용 분석 결과예요. 실제 이미지 분석은 아직 연결되지 않았어요.</p>
+        <div class="weekly-report-row"><span>자주 입은 스타일</span><b>${esc(report.style)}</b></div><div class="weekly-report-row"><span>자주 사용한 색상</span><b>${esc(report.colors)}</b></div><div class="weekly-report-row"><span>반복한 옷과 조합</span><b>${esc(report.repeat)}</b></div>
+        <div class="weekly-advice"><small>스타일 조언</small><p>${esc(report.advice)}</p></div><h3>새롭게 탐색할 추구미</h3><button type="button" class="weekly-recommend" data-act="weekExplore" data-id="${rec.id}"><span>${coreImg(rec)}</span><div><b>${esc(rec.name)}</b><small>${esc(rec.desc)}</small></div><i>›</i></button>
+        <button type="button" class="btn secondary block weekly-retry" data-act="weekReset">사진 다시 선택하기</button></div>`];
+    }
+    return [title, `<div class="weekly-sheet"><p class="weekly-kicker">${range}</p><h2>이번 주 착장을<br>확인해 주세요</h2><p class="weekly-copy">기록한 사진을 불러왔어요. 분석할 사진을 추가하거나 뺄 수 있어요.</p>
+      ${wk.files.length ? `<div class="wk-thumbs">${wk.files.map((f,i)=>`<span class="wkt"><img src="${esc(f.url)}" alt="선택한 착장"><button type="button" data-act="weekDel" data-i="${i}" aria-label="사진 빼기">×</button></span>`).join('')}</div>` : '<p class="weekly-empty">이 주에 기록한 착장이 없어요.<br>사진을 추가해 주세요.</p>'}
+      <label class="weekly-add"><input type="file" accept="image/*" multiple hidden data-change="weekFiles">＋ 사진 추가하기 <small>최대 20장</small></label>
+      <p class="weekly-scope">${wk.files.length < 3 ? '사진이 적어 일부 착장만 살펴볼 수 있어요.' : `선택한 ${wk.files.length}장의 착장을 살펴봐요.`}</p>
+      <button type="button" class="btn primary block wk-go" data-act="weekGo" ${wk.files.length ? '' : 'disabled'}>내 스타일 분석하기</button>
+      ${report ? '<button type="button" class="btn secondary block weekly-retry" data-act="weekReport">저장한 리포트 보기</button>' : ''}<p class="weekly-demo">사진 분석은 연결 전이며, 결과는 시연용이에요.</p></div>`];
+  }
   function wardrobeHome(items) {
     const wish = state.look.map(e => ({e, it: W.item(e.id)})).filter(x => x.it && !owned(x.it)).sort((x, y) => (y.e.savedAt || 0) - (x.e.savedAt || 0)).slice(0, 8), pool = wish.length ? wish : items.slice(0, 6).map(it => ({e: null, it}));
     const nWish = state.look.filter(e => { const it = W.item(e.id); return it && !owned(it); }).length, nFits = W.savedOutfits().length, g = profile.gender === 'm' ? 'm' : 'f', last = ootdList()[0];
@@ -1369,7 +1405,7 @@
         <div class="wk-body">${['9 AM', '12 PM', '3 PM', '6 PM'].map((t, i) => `<div class="wk-h" style="top:${i * 150}px"><em>${t}</em></div>`).join('')}
           ${cur ? `<button type="button" class="wk-ev" data-act="histOpen" data-key="${base.getFullYear()}-${pad2(base.getMonth() + 1)}" style="--c:${['#e9ddf5', '#dbe9f6', '#f3e1d6', '#e0efe3', '#f2e6e6'][hash(String(cur.core)) % 5]}"><i class="bar"></i><div><h3>${esc(EN_NAME[cur.core] || cores.find(k => k.id === cur.core).name)}</h3><p>${base.getMonth() + 1}월 ${base.getDate()}일의 OOTD</p></div><span class="wk-ph"><img src="${cur.img}" alt="" draggable="false"></span><i class="wk-star">✦</i></button>` : '<p class="wk-none">이 날은 기록이 없어요</p>'}
         </div>
-        <button type="button" class="cal2-mode" data-act="c2Mode">Monthly</button></div>`;
+        ${weeklyEntry(base, 'archive')}<button type="button" class="cal2-mode" data-act="c2Mode">Monthly</button></div>`;
     }
     const photos = calPhotos(c.y, c.m), first = new Date(c.y, c.m - 1, 1).getDay(), dim = new Date(c.y, c.m, 0).getDate();
     const cells = [...Array(first).fill('<span class="c2d blank" aria-hidden="true"></span>'), ...Array.from({length: dim}, (_, i) => { const d = i + 1, ph = photos[d]; return `<button type="button" class="c2d${ph ? ' has' : ''}" data-act="c2Day" data-y="${c.y}" data-m="${c.m}" data-d="${d}" aria-label="${c.m}월 ${d}일${ph ? ' 룩 있음' : ''}">${ph ? `<img src="${ph.img}" alt="" draggable="false">` : ''}<span>${d}</span></button>`; })];
@@ -1508,34 +1544,7 @@
         <div class="oo-head"><h5 class="pd2-sec">입은 옷</h5><button type="button" class="oo-load${dr.more ? ' on' : ''}" data-act="ootdMore">${dr.more ? '접기' : '쇼핑 기록 불러오기'}</button></div><div class="oo-items">${pool.map(it => `<button type="button" class="oo-it${dr.items.includes(it.id) ? ' on' : ''}" data-act="ootdItem" data-id="${it.id}" aria-pressed="${dr.items.includes(it.id)}" aria-label="${esc(it.name)}"><span>${cutImg(it)}</span><small>${esc(fileName(it, owned(it)))}</small><i aria-hidden="true"></i></button>`).join('')}</div>
         <button type="button" class="btn primary block" data-act="ootdPost"${dr.img ? '' : ' disabled'}>올리기</button>`];
     }
-    if (type === 'week') {
-      const wk = state.week || (state.week = {files: [], phase: 'pick'});
-      const WKC = {clean: ['#dbeafe', '#3b82f6'], senior: ['#e7e4fb', '#8b7cf6'], office: ['#d8eef2', '#2aa5b8'], minimal: ['#e8eaf0', '#6b7280'], vintage: ['#dcefe6', '#34a873']};
-      const range = (() => { const e = new Date(), st = new Date(e - 6 * 864e5); return `${st.getMonth() + 1}월 ${st.getDate()}일 – ${e.getMonth() + 1}월 ${e.getDate()}일`; })();
-      const chips = list => `<div class="wk-chips" aria-hidden="true">${list.map(([id, label], i) => `<span class="wk-chip" style="--bg:${WKC[id][0]};--dot:${WKC[id][1]};--r:${[-6, 5, -3, 7, -5][i % 5]}deg;--i:${i}"><i></i>${esc(label)}</span>`).join('')}</div>`;
-      const stats = arr => `<div class="wk-stats">${arr.map(([n, l]) => `<div><b>${n}</b><small>${l}</small></div>`).join('')}</div>`;
-      const allChips = chips(cores.map(c => [c.id, EN_NAME[c.id]]));
-      if (wk.phase === 'pick') return ['일주일 OOTD', `<div class="wkx">${allChips}
-        <h2 class="wk-title">이번 주 룩을<br>보여 주세요</h2><p class="wk-date">${range}</p>
-        ${stats([[wk.files.length, '올린 사진'], [20, '최대 장수'], [7, '분석 기간(일)']])}
-        <div class="wk-pick"><label class="wkc"><input type="file" accept="image/*" multiple hidden data-change="weekFiles"><i aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="14" rx="3.500" fill="none" stroke="currentColor" stroke-width="1.900"/><circle cx="9" cy="10.500" r="1.600" fill="currentColor"/><path d="M4.500 17l4.600-4.400 3.400 3.200 2.600-2.400 4.400 3.600" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>갤러리에서<br>고르기</b><small>최대 20장</small></label><label class="wkc"><input type="file" accept="image/*" capture="environment" hidden data-change="weekFiles"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8.500A2.500 2.500 0 016.500 6h1.600l1.200-1.600h5.400L15.900 6h1.600A2.500 2.500 0 0120 8.500v8A2.500 2.500 0 0117.500 19h-11A2.500 2.500 0 014 16.500z" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"/><circle cx="12" cy="12.500" r="3.400" fill="none" stroke="currentColor" stroke-width="1.900"/></svg></i><b>지금<br>찍기</b><small>카메라로 바로</small></label></div>
-        ${wk.files.length ? `<div class="wk-thumbs">${wk.files.map((f, i) => `<span class="wkt"><img src="${f.url}" alt=""><button type="button" data-act="weekDel" data-i="${i}" aria-label="사진 빼기">×</button></span>`).join('')}</div>` : ''}
-        <button type="button" class="btn primary block wk-go" data-act="weekGo" ${wk.files.length ? '' : 'disabled'}>${wk.files.length ? `${wk.files.length}장 분석하기` : '사진을 먼저 올려 주세요'}</button>
-        <p class="wk-priv">사진은 이 기기 안에서만 봐요</p></div>`];
-      if (wk.phase === 'busy') return ['일주일 OOTD', `<div class="wkx busy">${allChips}<h2 class="wk-title">분석 중이에요</h2><p class="wk-date">AI가 ${wk.files.length}장의 OOTD를 보고 있어요</p><div class="wk-dots"><i></i><i></i><i></i></div></div>`];
-      const seedStr = wk.files.map(f => f.name + f.size).join('|');
-      const sc = cores.map(c => ({c, v: 20 + hash(seedStr + c.id) % 60})), tot = sc.reduce((x, y) => x + y.v, 0);
-      const rk = sc.map(x => ({c: x.c, pct: Math.round(x.v / tot * 100)})).sort((x, y) => y.pct - x.pct), top = rk[0];
-      const rec = rk.slice(1).filter(r => !follows.has(r.c.id)).slice(0, 2);
-      return ['일주일 OOTD', `<div class="wkx done">${chips(rk.slice(0, 5).map(r => [r.c.id, `${EN_NAME[r.c.id]} ${r.pct}%`]))}
-        <h2 class="wk-title">이번 주엔<br>${esc(EN_NAME[top.c.id])} 무드</h2><p class="wk-date">${esc(top.c.desc)}</p>
-        ${stats([[`${top.pct}%`, esc(top.c.name)], [wk.files.length, '본 사진'], [rk.filter(r => r.pct >= 10).length, '발견한 무드']])}
-        <h4 class="wk-h">팔로우하면 좋을 추구미</h4>
-        <div class="wk-follow">${rec.map(r => `<div class="wk-fc"><span class="ph">${coreImg(r.c)}</span><div><b>${esc(r.c.name)}</b><small>${esc(r.c.desc)}</small></div><button type="button" class="pill ${follows.has(r.c.id) ? 'on' : ''}" data-act="follow" data-id="${r.c.id}">${follows.has(r.c.id) ? '팔로잉' : '팔로우'}</button></div>`).join('') || '<p class="sec-note">이미 좋은 추구미를 다 팔로우했어요.</p>'}</div>
-        <button type="button" class="btn primary block wk-go" data-act="closeSheet">완료</button>
-        <button type="button" class="btn secondary block" data-act="weekReset">다시 올리기</button>
-        <p class="wk-priv">시연에서는 미리 정한 방식으로 분석해요</p></div>`];
-    }
+    if (type === 'week') return weeklySheet();
     if (type === 'folderName') {
       const em = id, changed = Boolean(folderNames[em]);
       return ['폴더 이름 바꾸기', `<p class="sub">${esc(em)} 폴더의 이름이에요. 담아 둔 옷은 그대로예요.</p>
@@ -2042,8 +2051,10 @@
     sweptOk: () => { store.set(SWEPT_KEY, []); render({keepScroll: true}); },
     editName: () => { state.nameEdit = true; renderSheets(true); setTimeout(() => sheetsEl.querySelector('.name-input')?.focus(), 30); },
     weekDel: d => { const wk = state.week; if (!wk) return; wk.files.splice(Number(d.i), 1); renderSheets(true); },
-    weekGo: () => { const wk = state.week; if (!wk || !wk.files.length) return; wk.phase = 'busy'; renderSheets(true); setTimeout(() => { wk.phase = 'done'; renderSheets(true); buzz(10); }, 1600); },
-    weekReset: () => { state.week = {files: [], phase: 'pick'}; renderSheets(true); },
+    weekGo: () => { const wk = state.week; if (!wk || !wk.files.length || wk.phase !== 'pick') return; wk.phase = 'busy'; renderSheets(true); setTimeout(() => { if (state.week !== wk) return; const reports = store.get(WEEK_REPORTS_KEY) || {}; reports[wk.period.key] = {count:wk.files.length, style:'클린걸 · 캐주얼', colors:'화이트 · 차콜', repeat:'셔츠와 데님 조합', advice:'기본 아이템에 다른 소재나 작은 액세서리를 더해 보세요.', recommend:'minimal', createdAt:Date.now(), demo:true}; store.set(WEEK_REPORTS_KEY, reports); wk.phase = 'done'; if (state.sheets.some(s => s.type === 'week')) renderSheets(true); buzz(10); }, 1600); },
+    weekReset: () => { if (!state.week) return; state.week.files = weekRecords(state.week.period); state.week.phase = 'pick'; renderSheets(true); },
+    weekReport: () => { if (!state.week) return; state.week.phase = 'done'; renderSheets(true); },
+    weekExplore: d => { if (!cores.some(c => c.id === d.id)) return; dismissSheets(); state.explore = {level:'core', core:d.id, person:null}; go({view:'explore'}); },
     bookGo: d => { const g = viewEl.querySelector('#bk-grid'); g?._go?.(Number(d.i)); },
     bookPrev: () => { const g = viewEl.querySelector('#bk-grid'); g?._go?.(g._idx() - 1); },
     bookNext: () => { const g = viewEl.querySelector('#bk-grid'); g?._go?.(g._idx() + 1); },
@@ -2121,7 +2132,7 @@
     popOpen: d => { wnPopClose(); ACT.product(d); },
     popRemove: d => { wnPopClose(); state.look = state.look.filter(x => x.id !== d.id); saveLook(); render({keepScroll: true}); toast('정리에서 뺐어요'); buzz(8); },
 
-    weekOpen: () => { $('ask-n')?.remove(); store.set(ASK_SNOOZE, askToday()); state.askOff = true; openSheet('week'); },
+    weekOpen: d => { $('ask-n')?.remove(); store.set(ASK_SNOOZE, askToday()); state.askOff = true; const c = state.cal2, date = d && d.scope === 'archive' && c ? new Date(c.y, c.m-1, c.d) : new Date(), period = weekPeriod(date); state.week = {period, files:weekRecords(period), phase:'pick'}; openSheet('week'); },
     askShow: () => { store.set(ASK_SNOOZE, ''); state.askOff = false; showAsk(true); },
     fitSend: () => { if (session.personId) ACT.mixKeep(); else { toast('오늘의 코디로 저장했어요 ✓'); buzz(12); } },
     wView: d => { state.wView = d.v; state.wMenu = false; state.wFolder = ''; render({keepScroll: true}); buzz(6); },
