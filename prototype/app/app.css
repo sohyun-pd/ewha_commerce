@@ -2066,6 +2066,14 @@ header.top.home .brand { pointer-events: none; }
 .bk-r { grid-template-rows: minmax(0, 1.3fr) minmax(0, .85fr) minmax(0, 1fr); }
 .bx-note .sl { padding: 13px 15px; } .bx-note .sl p { margin: 0 0 4px; }
 .ob-card .swatch { gap: 17px; }
+
+/* v441 — 온보딩 결제 내역: 선택은 카드 안, 실행은 카드 밖 버튼 하나 */
+.ob-card .ob-import-help { margin: 0 0 10px; font-size: 13px; line-height: 1.35; color: #8d919b; }
+.ob-card .ob-import-done { margin: auto 0 0; padding-top: 14px; color: #1d1d1f; font-size: 13px; font-weight: 650; letter-spacing: -.02em; animation: obImportDone .28s ease-out both; }
+.ob-import-standalone { display: block; width: max-content; max-width: 100%; height: 44px; margin: 16px auto 0; padding: 0 18px; border: 0; border-radius: 14px; background: #1d1d1f; color: #fff; font: inherit; font-size: 13.5px; font-weight: 700; letter-spacing: -.025em; box-shadow: 0 8px 18px rgba(29,29,31,.16); transition: transform .18s ease, box-shadow .18s ease; }
+.ob-import-standalone:active { transform: scale(.96); box-shadow: 0 3px 10px rgba(29,29,31,.14); }
+@keyframes obImportDone { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ob-card .ob-import-done { animation: none; } }
 /* v119 — 위에 붙지 않게: 룩 화면 위쪽 여백 */
 .bk-step { padding-top: 26px; }
 .bk-top { padding-top: 6px; margin-bottom: 4px; }
@@ -3675,3 +3683,20 @@ button.pd2-pt:active .pd2-ph { transform: scale(.96); }
 /* v437 — 폴더 칩은 꾹 눌러 이름을 바꾼다(밑줄 없음): 길게 눌러도 글자가 선택되거나 메뉴가 뜨지 않게 */
 .fx-c { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .pd2-bar.none { display: none; }
+
+/* v442 — 내 코디는 홈·옷장에서 바로 기록하고, 다이어리에서 조언을 다시 본다 */
+.home-compose { position: absolute; z-index: 32; top: max(18px, env(safe-area-inset-top)); left: 16px; display: inline-flex; align-items: center; gap: 5px; height: 38px; padding: 0 12px 0 9px; border: 1px solid rgba(255,255,255,.82); border-radius: 999px; background: rgba(255,255,255,.65); -webkit-backdrop-filter: blur(18px) saturate(1.35); backdrop-filter: blur(18px) saturate(1.35); box-shadow: 0 6px 18px rgba(30,34,60,.1), inset 0 1px 0 rgba(255,255,255,.9); color: #111114; font-size: 12px; font-weight: 700; letter-spacing: -.02em; }
+.home-compose svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.home-compose:active { transform: scale(.95); }
+.wm-head .wardrobe-compose { position: absolute; top: 14px; left: 16px; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: #f0f1f4; color: #1d1d1f; }
+.wm-head .wardrobe-compose svg { width: 19px; height: 19px; stroke-width: 2.2; }
+.wm-head .wardrobe-compose:active { transform: scale(.92); }
+.onb-diary { padding: 82px 28px 28px; min-height: 100%; background: linear-gradient(155deg, #eef2f7, #f4f4f2 64%); }
+.onb-diary .eyebrow { margin: 0 0 12px; color: #6a6b72; font-size: 11px; font-weight: 750; letter-spacing: .12em; }
+.onb-diary .lead { margin-top: 12px; line-height: 1.55; }
+.onb-diary-cards { display: flex; align-items: flex-end; gap: 10px; margin-top: 46px; min-height: 168px; }
+.onb-diary-card { position: relative; display: flex; flex: 1; min-width: 0; height: 142px; padding: 8px; flex-direction: column; justify-content: flex-end; overflow: hidden; background: #fff; box-shadow: 0 12px 24px rgba(30,34,60,.16); transform: rotate(-4deg); }
+.onb-diary-card:nth-child(2) { height: 162px; transform: rotate(3deg); }.onb-diary-card:nth-child(3) { transform: rotate(-1deg); }
+.onb-diary-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }.onb-diary-card b { position: relative; align-self: flex-start; padding: 3px 5px; background: rgba(255,255,255,.85); font-size: 11px; }.onb-diary-card.blank { justify-content: center; align-items: center; color: #6a6b72; text-align: center; }.onb-diary-card.blank b { align-self: auto; }.onb-diary-card.blank small { margin-top: 7px; font-size: 12px; line-height: 1.4; }
+.c2d.mine { outline: 2px solid rgba(255,255,255,.86); outline-offset: -3px; }.c2-advice { position: absolute; right: 3px; bottom: 3px; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; background: rgba(17,17,20,.78); color: #fff; font-size: 10px; font-style: normal; }.c2d small { position: absolute; right: 3px; bottom: 20px; color: #fff; font-size: 8px; font-weight: 700; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.diary-detail { display: flex; flex-direction: column; gap: 16px; padding-bottom: 8px; }.diary-photo { position: relative; overflow: hidden; aspect-ratio: .82; background: #eceef2; }.diary-photo img { width: 100%; height: 100%; object-fit: cover; }.diary-photo span { position: absolute; left: 12px; bottom: 12px; padding: 5px 8px; background: rgba(255,255,255,.88); font-size: 12px; font-weight: 700; }.diary-note { position: relative; padding: 18px 18px 16px; background: #fff9c9; transform: rotate(-1.2deg); box-shadow: 0 5px 14px rgba(30,34,60,.1); }.diary-note::before { content: '✦'; position: absolute; right: 13px; top: 10px; color: #6a6b72; }.diary-note small { font-size: 11px; font-weight: 700; color: #6a6b72; }.diary-note p { margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: #27272b; }.diary-picks { padding: 2px 2px 0; }.diary-picks > div:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }.diary-picks b { font-size: 15px; }.diary-picks small { color: #8d919b; font-size: 11px; text-align: right; }.diary-stickers { display: flex; gap: 10px; margin-top: 12px; }.diary-stickers button { width: 92px; padding: 7px 7px 8px; border: 1px solid rgba(255,255,255,.9); border-radius: 15px; background: rgba(255,255,255,.68); box-shadow: 0 5px 13px rgba(30,34,60,.09); transform: rotate(-3deg); }.diary-stickers button:nth-child(2) { transform: rotate(3deg); }.diary-stickers button:active { transform: scale(.95); }.diary-stickers span { display: grid; place-items: center; height: 74px; }.diary-stickers span img, .diary-stickers span .garment { max-width: 100%; max-height: 100%; }.diary-stickers em { display: block; overflow: hidden; margin-top: 4px; color: #111114; font-size: 11px; font-style: normal; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
