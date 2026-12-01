@@ -2853,10 +2853,10 @@ header.top.home .brand { pointer-events: none; }
 #emoji-tip button { width: 44px; height: 44px; border-radius: 50%; color: #8e8e93; }
 #emoji-tip button .tb { display: grid; place-items: center; width: 100%; height: 100%; font-style: normal; }
 #emoji-tip button svg { width: 25px; height: 25px; }
-#emoji-tip .gl-t { font-size: 21px; font-weight: 900; letter-spacing: -.04em; line-height: 1; font-family: -apple-system, "SF Pro Rounded", system-ui, sans-serif; }
+#emoji-tip .tb-t { font-size: 21px; font-weight: 900; letter-spacing: -.04em; line-height: 1; font-family: -apple-system, "SF Pro Rounded", system-ui, sans-serif; }
 #emoji-tip button[aria-pressed="true"] { background: #0a84ff; color: #fff; }
 #emoji-tip button small { display: none; }
-.fx-c b svg { width: 15px; height: 15px; color: currentColor; } .fx-c b .gl-t { font-size: 13px; font-weight: 900; }
+.fx-c b svg { width: 15px; height: 15px; color: currentColor; } .fx-c b .tb-t { font-size: 13px; font-weight: 900; }
 .fx-c b { display: inline-flex; align-items: center; }
 
 /* v300 — 자주 나오는 옷 필터: 글자 탭 */
@@ -3657,3 +3657,21 @@ button.pd2-pt:active .pd2-ph { transform: scale(.96); }
 /* 먼털이는 자리를 차지하지 않고 목록 위에 겹쳐 나온다 */
 .fx-main { position: relative; }
 .fx-tidy { position: absolute; top: 6px; right: 12px; margin: 0; z-index: 6; align-self: auto; }
+
+/* v426 — 상품 상세 하단 바: 찜 버튼 */
+.pd2-like { flex: none; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: #f0f1f4; color: #111; display: grid; place-items: center; }
+.pd2-like svg { width: 22px; height: 22px; }
+.pd2-like:active { transform: scale(.92); }
+.pd2-like[aria-pressed="true"] { color: #ff3b5c; background: #fff0f3; }
+
+/* v427 — 먼털이 우상단 작은 X(이번 방문 동안만 치우기) */
+.fx-tidy-x { position: absolute; top: 2px; right: 6px; z-index: 7; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; background: rgba(60,60,67,.16); color: #fff; display: grid; place-items: center; }
+.fx-tidy-x svg { width: 9px; height: 9px; }
+.fx-tidy-x::after { content: ''; position: absolute; inset: -8px; }
+.fx-tidy-x:active { transform: scale(.88); }
+/* 먼털이가 떠 있을 때는 폴더 칩이 그 아래로 내려온다(가리지 않게) */
+.fx-tidy ~ .fx-chips { margin-top: 54px; }
+.fx-tidy { touch-action: pan-y; }
+/* v437 — 폴더 칩은 꾹 눌러 이름을 바꾼다(밑줄 없음): 길게 눌러도 글자가 선택되거나 메뉴가 뜨지 않게 */
+.fx-c { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.pd2-bar.none { display: none; }

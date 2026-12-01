@@ -12,6 +12,10 @@
 
   const catalog = Object.freeze([
     {id: 'knit', name: '리본 케이블 니트', slot: 'top', price: 49000, shop: '무신사', photo: 'knit', style: '청순힙', color: '아이보리', kind: '니트', sold: true},
+    /* 실제 무신사 상품 1개 테스트(발표용, 2026-11-30 기준). 이미지는 assets/gen/item-ms-2122566.jpg */
+    {id: 'ms-2122566', name: '레이어드 크루 넥 티셔츠 2팩', slot: 'top', price: 14990, shop: '무신사', brand: '무신사 스탠다드', style: '미니멀', color: '화이트', kind: '티셔츠',
+      real: {url: 'https://www.musinsa.com/products/2122566', normalPrice: 31800, discount: 53, reviews: 36889, score: 4.9, category: '상의 > 반소매 티셔츠', asOf: '2026-11-30',
+      colors: ['화이트/블랙', '화이트/화이트'], sizes: ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'], fit: '레귤러', length: '일반 기장', touch: '부드러움'}},
     {id: 'denim', name: '워싱 세미와이드 데님', slot: 'bottom', price: 72000, shop: '29CM', photo: 'denim', style: '빈티지', color: '차콜', kind: '데님'},
     {id: 'bag', name: '빈티지 숄더백', slot: 'bag', price: 43000, shop: '에이블리', photo: 'bag', style: '빈티지', color: '블랙', kind: '숄더백'},
     {id: 'shoes', name: '미니멀 롱부츠', slot: 'shoes', price: 89000, shop: '무신사', photo: 'shoes', style: '미니멀', color: '블랙', kind: '부츠'},
@@ -25,7 +29,34 @@
     {id: 'mary-janes', name: '스퀘어 메리제인', slot: 'shoes', price: 51000, shop: '에이블리', style: '청순힙', color: '블랙', kind: '플랫'},
     {id: 'tote', name: '와이드 레더 토트', slot: 'bag', price: 78000, shop: '29CM', style: '클래식', color: '블랙', kind: '토트백'},
     {id: 'crossbody', name: '나일론 미니 크로스백', slot: 'bag', price: 36000, shop: '무신사', style: '캐주얼', color: '네이비', kind: '크로스백'},
-    {id: 'pouch', name: '브라운 셔링 숄더백', slot: 'bag', price: 48000, shop: '에이블리', style: '청순힙', color: '브라운', kind: '숄더백'}
+    {id: 'pouch', name: '브라운 셔링 숄더백', slot: 'bag', price: 48000, shop: '에이블리', style: '청순힙', color: '브라운', kind: '숄더백'},
+    /* 비슷한 상품용: 같은 종류(kind)끼리 짝을 지은 예시 상품. 사진은 생성 이미지(assets/gen/item-<id>.jpg, assets/cut/<id>.png)이고 실제 판매 상품이 아니다. */
+    {id: 'knit-2', name: '크림 골지 라운드 니트', slot: 'top', price: 45000, shop: '무신사', style: '청순힙', color: '아이보리', kind: '니트'},
+    {id: 'knit-3', name: '차콜 케이블 크루넥 니트', slot: 'top', price: 52000, shop: '29CM', style: '미니멀', color: '차콜', kind: '니트'},
+    {id: 'blazer-2', name: '차콜 싱글 테일러드 재킷', slot: 'top', price: 99000, shop: '29CM', style: '클래식', color: '차콜', kind: '재킷'},
+    {id: 'hood-2', name: '차콜 오버핏 후드 집업', slot: 'top', price: 49000, shop: '무신사', style: '캐주얼', color: '차콜', kind: '후디'},
+    {id: 'tee-2', name: '화이트 베이식 반소매 티셔츠', slot: 'top', price: 19900, shop: '무신사', style: '미니멀', color: '화이트', kind: '티셔츠'},
+    {id: 'tee-3', name: '블랙 베이식 반소매 티셔츠', slot: 'top', price: 19900, shop: '29CM', style: '미니멀', color: '블랙', kind: '티셔츠'},
+    {id: 'slacks-2', name: '차콜 와이드 슬랙스', slot: 'bottom', price: 64000, shop: '29CM', style: '클래식', color: '차콜', kind: '슬랙스'},
+    {id: 'slacks-3', name: '네이비 스트레이트 슬랙스', slot: 'bottom', price: 59000, shop: '무신사', style: '클래식', color: '네이비', kind: '슬랙스'},
+    {id: 'denim-2', name: '라이트 블루 와이드 진', slot: 'bottom', price: 58000, shop: '무신사', style: '캐주얼', color: '블루', kind: '데님'},
+    {id: 'skirt-2', name: '블랙 플리츠 미디 스커트', slot: 'bottom', price: 58000, shop: '에이블리', style: '청순힙', color: '블랙', kind: '스커트'},
+    {id: 'loafers-2', name: '브라운 페니 로퍼', slot: 'shoes', price: 72000, shop: '29CM', style: '클래식', color: '브라운', kind: '로퍼'},
+    {id: 'sneakers-2', name: '화이트 레더 스니커즈', slot: 'shoes', price: 59000, shop: '무신사', style: '캐주얼', color: '화이트', kind: '스니커즈'},
+    {id: 'shoes-2', name: '블랙 앵클 부츠', slot: 'shoes', price: 79000, shop: '무신사', style: '미니멀', color: '블랙', kind: '부츠'},
+    {id: 'mary-janes-2', name: '블랙 발레 플랫', slot: 'shoes', price: 46000, shop: '에이블리', style: '청순힙', color: '블랙', kind: '플랫'},
+    {id: 'bag-2', name: '블랙 미니 숄더백', slot: 'bag', price: 41000, shop: '에이블리', style: '빈티지', color: '블랙', kind: '숄더백'},
+    {id: 'tote-2', name: '브라운 레더 토트', slot: 'bag', price: 74000, shop: '29CM', style: '클래식', color: '브라운', kind: '토트백'},
+    {id: 'crossbody-2', name: '블랙 나일론 크로스백', slot: 'bag', price: 39000, shop: '무신사', style: '캐주얼', color: '블랙', kind: '크로스백'},
+    {id: 'blazer-3', name: '네이비 싱글 테일러드 재킷', slot: 'top', price: 89000, shop: '무신사', style: '클래식', color: '네이비', kind: '재킷'},
+    {id: 'hood-3', name: '크림 후드 집업', slot: 'top', price: 52000, shop: '29CM', style: '캐주얼', color: '아이보리', kind: '후디'},
+    {id: 'skirt-3', name: '아이보리 플리츠 미디 스커트', slot: 'bottom', price: 56000, shop: '에이블리', style: '청순힙', color: '아이보리', kind: '스커트'},
+    {id: 'loafers-3', name: '블랙 청키 로퍼', slot: 'shoes', price: 82000, shop: '29CM', style: '미니멀', color: '블랙', kind: '로퍼'},
+    {id: 'sneakers-3', name: '블랙 캔버스 스니커즈', slot: 'shoes', price: 49000, shop: '무신사', style: '캐주얼', color: '블랙', kind: '스니커즈'},
+    {id: 'shoes-3', name: '브라운 스웨이드 앵클 부츠', slot: 'shoes', price: 85000, shop: '29CM', style: '빈티지', color: '브라운', kind: '부츠'},
+    {id: 'mary-janes-3', name: '화이트 발레 플랫', slot: 'shoes', price: 48000, shop: '에이블리', style: '청순힙', color: '화이트', kind: '플랫'},
+    {id: 'tote-3', name: '아이보리 캔버스 토트', slot: 'bag', price: 32000, shop: '무신사', style: '캐주얼', color: '아이보리', kind: '토트백'},
+    {id: 'crossbody-3', name: '브라운 레더 미니 크로스백', slot: 'bag', price: 59000, shop: '29CM', style: '클래식', color: '브라운', kind: '크로스백'}
   ].map(entry => Object.freeze({photo: null, sold: false, ...entry})));
 
   const starters = [

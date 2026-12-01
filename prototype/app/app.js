@@ -781,21 +781,23 @@
     const fSel = state.wFolder || '', cat = '', wv = state.wView === 'fits' ? 'fits' : state.wView === 'mine' ? 'mine' : (state.wView === 'wish' || fSel) ? 'wish' : 'all', cols = state.wCols || 2, sel = state.wSelMode, picked = state.wSel || [], cnt = {}; wishAll.forEach(x => { const k = folderEm(x.e) || '—'; cnt[k] = (cnt[k] || 0) + 1; });
     const wishF = (wv === 'wish' && fSel) ? wish.filter(x => (fSel === '—' ? !folderEm(x.e) : folderEm(x.e) === fSel)) : wish;
     const mine = items.map(it => ({it, mine: true, e: null}));
-    let list = wv === 'mine' ? mine : wv === 'wish' ? wishF.map(x => ({...x, mine: false})) : [...mine, ...wish.map(x => ({...x, mine: false}))];
+    mine.forEach(x => { const k = mineEm(x.it.id) || '—'; cnt[k] = (cnt[k] || 0) + 1; });
+    const mineF = fSel ? mine.filter(x => (fSel === '—' ? !mineEm(x.it.id) : mineEm(x.it.id) === fSel)) : [];
+    let list = wv === 'mine' ? mine : wv === 'wish' ? [...mineF, ...wishF.map(x => ({...x, mine: false}))] : [...mine, ...wish.map(x => ({...x, mine: false}))];
     if (cat) list = list.filter(x => catOf(x.it) === cat);
     const on = (t, v, act, key) => `<button type="button" role="menuitemradio" aria-checked="${t}" data-act="${act}" data-v="${v}"><span>${key}</span>${t ? IC_CHECK : ''}</button>`;
-    const menu = state.wMenu ? `<button type="button" class="wn-scrim" data-act="wMenu" aria-label="닫기"></button><div class="wn-menu" role="menu"><p>보기</p>${[['all', '전체'], ['mine', '내 옷'], ['wish', '찜']].map(([v, l]) => on(wv === v, v, 'wView', l)).join('')}<p>종류</p>${CATS.map(([v, l]) => on(cat === v, v, 'wCat', l)).join('')}<p>크기</p>${[[2, '크게'], [3, '보통'], [4, '작게']].map(([v, l]) => on(cols === v, v, 'wCols', l)).join('')}${wv === 'wish' && wishAll.length ? `<p>폴더</p>${on(!fSel, '', 'wFolder', '전체')}${EMOJI.filter(([em]) => cnt[em]).map(([em]) => on(fSel === em, em, 'wFolder', FOLDER_NAME[em])).join('')}${cnt['—'] ? on(fSel === '—', '—', 'wFolder', '미분류') : ''}` : ''}</div>` : '';
+    const menu = state.wMenu ? `<button type="button" class="wn-scrim" data-act="wMenu" aria-label="닫기"></button><div class="wn-menu" role="menu"><p>보기</p>${[['all', '전체'], ['mine', '내 옷'], ['wish', '찜']].map(([v, l]) => on(wv === v, v, 'wView', l)).join('')}<p>종류</p>${CATS.map(([v, l]) => on(cat === v, v, 'wCat', l)).join('')}<p>크기</p>${[[2, '크게'], [3, '보통'], [4, '작게']].map(([v, l]) => on(cols === v, v, 'wCols', l)).join('')}${wv === 'wish' && wishAll.length ? `<p>폴더</p>${on(!fSel, '', 'wFolder', '전체')}${EMOJI.filter(([em]) => cnt[em]).map(([em]) => on(fSel === em, em, 'wFolder', fname(em))).join('')}${cnt['—'] ? on(fSel === '—', '—', 'wFolder', '미분류') : ''}` : ''}</div>` : '';
     const filtered = wv !== 'all' || cat || (wv === 'wish' && fSel);
-    const cell = (x, i) => { const it = x.it, k = picked.indexOf(it.id), fl = !x.mine && folderEm(x.e) ? FOLDER_NAME[folderEm(x.e)] : '';
+    const cell = (x, i) => { const it = x.it, k = picked.indexOf(it.id), fl = !x.mine && folderEm(x.e) ? fname(folderEm(x.e)) : '';
       return `<button type="button" class="gc pre${it.sold ? ' is-sold' : ''}${k >= 0 ? ' sel' : ''}" style="--i:${i % 12};--r:${[-1.6, 1.2, -0.8, 1.8, -1.2, 0.7][hash(it.id) % 6]}deg;--dy:${[0, 14, 6, 20, 2, 10][hash(it.id + 'y') % 6]}px" data-act="${sel ? 'wPick' : 'product'}" data-id="${it.id}" aria-label="${esc(it.name)}${it.sold ? ' (품절)' : ''}"><span class="gc-ph">${cutImg(it)}</span><span class="gc-n"><span class="gc-f">${esc(fileName(it, x.mine))}</span></span>${it.sold ? '<i class="gc-so">품절</i>' : ''}${sel ? `<i class="gc-ck" aria-hidden="true">${k >= 0 ? k + 1 : ''}</i>` : ''}</button>`; };
     const IC_BROOM = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="m21.640 3.640-1.280-1.280a1.210 1.210 0 0 0-1.720 0L2.360 18.640a1.210 1.210 0 0 0 0 1.720l1.280 1.280a1.200 1.200 0 0 0 1.720 0L21.640 5.360a1.200 1.200 0 0 0 0-1.720"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/></g></svg>';
     const dock = sel ? `<div class="wn-fab mid" id="wn-dock"><button type="button" class="wn-pill dark" data-act="wSelMix">${svg('shuffle')}<span>${picked.length ? `${picked.length}벌로 코디하기` : '알아서 코디하기'}</span></button></div>`
       : `<div class="wn-fab" id="wn-dock"><button type="button" class="wn-round" data-act="go" data-view="archive" aria-label="지난 기록"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 12a8.500 8.500 0 1 0 2.600-6.100M3.500 4.500v4h4M12 7.500V12l3 2" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
-    const chips = ['살', '코디'].length && EMOJI.some(([em]) => cnt[em]) ? `<div class="fx-chips" role="group" aria-label="내 폴더">${EMOJI.filter(([em]) => cnt[em]).map(([em]) => `<button type="button" class="fx-c${fSel === em ? ' on' : ''}" data-act="wFolder" data-v="${fSel === em ? '' : em}" aria-pressed="${fSel === em}"><b>${folderGlyph(em)}</b><span>${FOLDER_NAME[em]}</span><small>${cnt[em]}</small></button>`).join('')}${cnt['—'] ? `<button type="button" class="fx-c${fSel === '—' ? ' on' : ''}" data-act="wFolder" data-v="${fSel === '—' ? '' : '—'}"><b>·</b><span>미분류</span><small>${cnt['—']}</small></button>` : ''}</div>` : '';
+    const chips = ['살', '코디'].length && EMOJI.some(([em]) => cnt[em]) ? `<div class="fx-chips" role="group" aria-label="내 폴더">${EMOJI.filter(([em]) => cnt[em]).map(([em]) => `<button type="button" class="fx-c${fSel === em ? ' on' : ''}" data-act="wFolder" data-v="${fSel === em ? '' : em}" data-em="${em}" aria-pressed="${fSel === em}"><b>${folderGlyph(em)}</b><span class="fx-cn">${fname(em)}</span><small>${cnt[em]}</small></button>`).join('')}${cnt['—'] ? `<button type="button" class="fx-c${fSel === '—' ? ' on' : ''}" data-act="wFolder" data-v="${fSel === '—' ? '' : '—'}"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3v3.500c0 1.600 1 2.700 2.400 3.600L12 11l1.600-.9C15 9.200 16 8.100 16 6.500V3M8 21v-3.500c0-1.600 1-2.700 2.400-3.600L12 13l1.600.9C15 14.800 16 15.900 16 17.500V21" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>미분류</span><small>${cnt['—']}</small></button>` : ''}</div>` : '';
     const fold = (v, label, n) => `<button type="button" class="fx-f${wv === v ? ' on' : ''}" data-act="wView" data-v="${v}" aria-pressed="${wv === v}"><svg viewBox="0 0 64 52" aria-hidden="true"><defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fc4f5"/><stop offset="1" stop-color="#6a9fe6"/></linearGradient></defs><path d="M4 9a5 5 0 0 1 5-5h14l6 6h26a5 5 0 0 1 5 5v28a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="#86b2ee"/><path d="M4 18a5 5 0 0 1 5-5h46a5 5 0 0 1 5 5v22a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="url(#fg)"/></svg><span>${label}</span><small>${n}</small></button>`;
     return `<section class="wardrobe ph" aria-label="옷장">${(() => { const last = ootdList()[0], nWish = wishAll.length, nm = 128 + (hash(closetName()) % 200); return `<header class="uhead wm-head">${avatarBtn(closetAvatar() ? `<img src="${closetAvatar()}" alt="">` : last ? `<img src="${last.img}" alt="">` : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.500" r="3.800" fill="none" stroke="currentColor" stroke-width="1.900"/><path d="M4.500 20c.9-3.600 3.800-5.500 7.500-5.500s6.600 1.900 7.500 5.500" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"/></svg>')}<div><h1><button type="button" class="wm-name" data-act="nameEdit" aria-label="옷장 이름 바꾸기"><span>${esc(closetName())}</span></button></h1><p class="pf-st"><b>${nm}</b>팔로워<b>${nWish}</b>찜<b>${W.savedOutfits().length}</b>코디</p><button type="button" class="wm-edit" data-act="editProfile">내 정보 수정</button></div><button type="button" class="wm-share wm-pick${sel ? ' on' : ''}" data-act="wSelect" aria-label="${sel ? '코디하기 취소' : '코디하기'}" aria-pressed="${sel ? 'true' : 'false'}">${sel ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500a2 2 0 1 0-2-2M12 6.500v2L3.500 15a1.500 1.500 0 0 0 .9 2.700h15.200a1.500 1.500 0 0 0 .9-2.700L12 8.500" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg>'}<small>${sel ? '취소' : '코디하기'}</small></button></header>`; })()}<div class="fx-win">
       <div class="fx-body"><aside class="fx-side">${fold('all', '전체', mine.length + wish.length)}${fold('mine', '내 옷', mine.length)}${fold('wish', '찜', wish.length)}${fold('fits', '코디', W.savedOutfits().length)}</aside>
-      <div class="fx-main">${(() => { const snoozed = Number(store.raw(TIDY_SNOOZE_KEY) || 0) > Date.now(), n = sel || wv === 'fits' || !wishAll.length || snoozed ? 0 : tidyPlan().why.size; if (!n) return ''; const seen = state.tidyShown ? ' seen' : ''; state.tidyShown = true; return `<button type="button" class="fx-tidy${seen}" data-act="tidyOpen" aria-label="찜 정리 제안 ${n}개 보기, 먼털이 등장">${dotIcon(DOT_DUSTER, 'duster', true)}<span class="bub">먼털이 등장...!</span></button>`; })()}${chips}${wv === 'fits' ? `<div class="fx-grid fo-grid" id="ph-grid" data-cols="2" style="--c:2">${(() => { const os = W.savedOutfits(); return os.length ? os.map((o, i) => { const its2 = W.slots.map(sl => W.item(o.slots[sl.id])).filter(Boolean), buy = its2.filter(x => !owned(x) && !x.sold).reduce((t, x) => t + ((offersOf(x)[0] || x).price), 0); return `<button type="button" class="fo" data-act="fitOpen" data-i="${i}" aria-label="${esc(o.name)} 열기"><span class="fo-ph">${its2.slice(0, 4).map(x => `<span>${cutImg(x)}</span>`).join('')}</span><span class="fo-n"><b>${esc(o.name)}</b><small>${buy ? won(buy) : '전부 내 옷'}</small></span></button>`; }).join('') : '<p class="wempty">저장한 코디가 없어요</p>'; })()}</div>` : `<div class="fx-grid${sel ? ' selecting' : ''}" id="ph-grid" data-cols="${cols}" style="--c:${cols}">${list.length ? list.map(cell).join('') : '<p class="wempty">보여 줄 옷이 없어요</p>'}</div>`}</div></div>
+      <div class="fx-main">${(() => { const n = sel || wv === 'fits' || !wishAll.length || state.tidyHidden ? 0 : tidyPlan().why.size; if (!n) return ''; const seen = state.tidyShown ? ' seen' : ''; state.tidyShown = true; return `<button type="button" class="fx-tidy${seen}" data-act="tidyOpen" aria-label="찜 정리 제안 ${n}개 보기, 먼털이 등장">${dotIcon(DOT_DUSTER, 'duster', true)}<span class="bub">먼털이 등장...!</span></button><button type="button" class="fx-tidy-x" data-act="tidyHide" aria-label="먼털이 잠깐 치우기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/></svg></button>`; })()}${chips}${wv === 'fits' ? `<div class="fx-grid fo-grid" id="ph-grid" data-cols="2" style="--c:2">${(() => { const os = W.savedOutfits(); return os.length ? os.map((o, i) => { const its2 = W.slots.map(sl => W.item(o.slots[sl.id])).filter(Boolean), buy = its2.filter(x => !owned(x) && !x.sold).reduce((t, x) => t + ((offersOf(x)[0] || x).price), 0); return `<button type="button" class="fo" data-act="fitOpen" data-i="${i}" aria-label="${esc(o.name)} 열기"><span class="fo-ph">${its2.slice(0, 4).map(x => `<span>${cutImg(x)}</span>`).join('')}</span><span class="fo-n"><b>${esc(o.name)}</b><small>${buy ? won(buy) : '전부 내 옷'}</small></span></button>`; }).join('') : '<p class="wempty">저장한 코디가 없어요</p>'; })()}</div>` : `<div class="fx-grid${sel ? ' selecting' : ''}" id="ph-grid" data-cols="${cols}" style="--c:${cols}">${list.length ? list.map(cell).join('') : '<p class="wempty">보여 줄 옷이 없어요</p>'}</div>`}</div></div>
       <div class="fx-foot">${wv === 'fits' ? `${W.savedOutfits().length}개 코디` : `${list.length}개 항목${wv === 'wish' ? '' : `, 찜 ${wish.length}`}`}</div></div>${dock}</section>`;
   }
   /* 옷장 첫 화면: 위는 내가 찜한 옷 사진 캐러셀(문구 배너), 아래는 대표 폴더 3개 */
@@ -897,7 +899,7 @@
     el.style.left = Math.min(Math.max(cr.left - ar.left + cr.width / 2 - 100, 12), ar.width - 212) + 'px'; el.style.top = Math.min(cr.top - ar.top + cr.height * 0.45, ar.height - 190) + 'px';
     el.innerHTML = `<button type="button" data-act="popMix" data-id="${id}">이 옷으로 코디하기</button><button type="button" data-act="popOpen" data-id="${id}">상품 보기</button>${wished ? `<button type="button" class="red" data-act="popRemove" data-id="${id}">정리에서 빼기</button>` : ''}`;
     appEl.appendChild(sc); appEl.appendChild(el);
-    if (wished) { lastTap = {x: cr.left + cr.width / 2, y: cr.top}; quickSave(id); }
+    lastTap = {x: cr.left + cr.width / 2, y: cr.top}; quickSave(id);
   }
   viewEl.addEventListener('pointerdown', e => {
     const c = e.target.closest('.gc'); if (!c || state.wSelMode) return; clearTimeout(wnLP); const sx = e.clientX, sy = e.clientY;
@@ -1409,37 +1411,53 @@
     const item = id && W.item(id) ? {...W.item(id), description: describe[id] || [W.item(id).color, W.item(id).style].filter(Boolean).join(' · ')} : null;
     if (type === 'product') {
       const mineIt = owned(item), entry = state.look.find(e => e.id === id), info = mineIt ? (factsByKind[item.kind] ? {material: factsByKind[item.kind][0], fit: factsByKind[item.kind][1], review: ''} : null) : infoOf(item);
-      const sims = item.sold ? alternativesFor(item, 6).filter(a => !owned(a)).slice(0, 3) : [], ootdWith = item.sold ? [] : Object.keys(people).flatMap(pid => W.outfits(pid).map((o, i) => ({o, pid, i})).filter(x => Object.values(x.o.slots).includes(item.id))).slice(0, 6), offers = mineIt || item.sold ? [] : offersOf(item), best = offers[0], pair = mineIt ? [] : pairFor(item);
+      const sims = alternativesFor(item, 8).filter(a => !owned(a) && (a.kind === item.kind || similarity(a, item) >= 3)).slice(0, 3), ootdWith = item.sold ? [] : Object.keys(people).flatMap(pid => W.outfits(pid).map((o, i) => ({o, pid, i})).filter(x => Object.values(x.o.slots).includes(item.id))).slice(0, 6), offers = mineIt || item.sold ? [] : offersOf(item), best = offers[0], pair = mineIt ? [] : pairFor(item);
       const restocked = (store.get('otgalpi.v3.restock') || []).includes(id), nm = m => (m.kind || m.name.replace(/^내 /, '')), wa2 = w => jong(w) ? '과' : '와';
       const ref = W.owned().map(x => W.item(x)).filter(Boolean).filter(m => m.id !== id).sort((x, y) => (y.kind === item.kind ? 2 : 0) + (y.slot === item.slot ? 1 : 0) - (x.kind === item.kind ? 2 : 0) - (x.slot === item.slot ? 1 : 0))[0], rk = ref && nm(ref);
       const mm = info && info.review.match(/(\d+)명 중 (\d+)명 “(.+)”/), size = item.slot === 'shoes' && info && /좁은/.test(info.fit) ? `내 ${rk || '신발'} 사이즈에서 반 사이즈 업이 편해요` : rk ? `내 ${rk} 사이즈 그대로 골라도 괜찮아요` : '평소 사이즈로 골라도 괜찮아요';
       const CARE = {니트: '울 세제로 손세탁하고 눕혀서 말려요', 데님: '뒤집어서 찬물에 세탁해요', 슬랙스: '세탁망에 넣어 약하게 돌리고 스팀으로 펴요', 셔츠: '가볍게 다림질하면 깔끔해요', 후디: '뒤집어서 찬물에 세탁해요', 재킷: '드라이클리닝이 좋고 옷걸이에 걸어 둬요', 스커트: '손세탁하고 걸어서 말리면 주름이 살아 있어요', 스니커즈: '물세탁 대신 오염만 닦아 줘요', 부츠: '마른 천으로 닦고 통풍되는 곳에 둬요', 로퍼: '마른 천으로 닦고 슈트리를 넣어 둬요', 토트백: '겉면만 닦고 눌리지 않게 보관해요', 숄더백: '겉면만 닦고 모양을 잡아 보관해요'};
-      const rows = info ? (mineIt ? [
+      const R = item.real, pc = profile.personalColor, tf = toneFit(item), sameColor = R && W.owned().map(x => W.item(x)).filter(Boolean).find(m => m.slot === item.slot && m.color === item.color);
+      const est = R && profile.height && profile.weight ? R.sizes[Math.min(R.sizes.length - 1, (profile.weight < 52 ? 1 : profile.weight < 62 ? 2 : profile.weight < 72 ? 3 : profile.weight < 84 ? 4 : 5) + (profile.height >= 180 ? 1 : 0))] : '';
+      const rows = R ? [
+        ['컬러', tf === true ? `${pc}엔 ${item.color}${ga(item.color)} 잘 받아요` : tf === false ? `${pc}엔 ${item.color}보다 다른 색이 더 잘 받아요` : `${R.colors.join(', ')} 구성이에요`, sameColor ? `내 ${sameColor.kind}와 같은 ${item.color} 계열이에요` : `내 옷장엔 ${item.color} ${slotLabel(item.slot)}가 아직 없어요`],
+        ['사이즈', est ? `키 ${profile.height}cm, ${profile.weight}kg이면 ${est}${/[ML]$/.test(est) ? '이' : '가'} 무난해요` : size, est ? `${R.sizes[0]}부터 ${R.sizes[R.sizes.length - 1]}까지 있어요` : rk ? `내 ${rk} 기준이에요` : ''],
+        ['기장·핏', `${R.length}, ${R.fit} 핏이에요`, bodyNote(item)],
+        ['후기', `후기 ${R.reviews.toLocaleString('ko-KR')}개, 평점 ${R.score}예요`, `${item.shop} 기준이에요`]
+      ] : info ? (mineIt ? [
         ['소재', `${info.material.replace(/ · /g, ', ')}이에요`, `내가 산 ${item.kind || '옷'} 기준이에요`],
-        ['핏', `${info.fit.replace(/ · /g, ', ')}`, item.slot === 'shoes' && /좁은/.test(info.fit) ? '내가 신을 땐 반 사이즈 업이 편했어요' : '내가 입는 사이즈 그대로예요'],
-        ['관리', CARE[item.kind] || '라벨의 세탁 방법을 따라 주세요', '']
+        ['핏', `${info.fit.replace(/ · /g, ', ')}`, item.slot === 'shoes' && /좁은/.test(info.fit) ? '내가 신을 땐 반 사이즈 업이 편했어요' : '내가 입는 사이즈 그대로예요']
       ] : [
         ['소재', `${info.material.replace(/ · /g, ', ')}이에요`, rk ? `내 ${rk}${wa2(rk)} 비슷하게 관리하면 돼요` : ''],
         ['핏', `${info.fit.replace(/ · /g, ', ')}`, size],
         ['후기', mm ? `나와 비슷한 체형 ${mm[1]}명 중 ${mm[2]}명이 “${mm[3]}”라고 했어요` : info.review.replace(/ · /g, ', '), '']
       ]) : [];
-      const k0 = pair[0] && nm(pair[0]), head = mineIt ? (info ? `${info.fit.replace(/ · /g, ', ')}이에요` : item.name) : item.sold ? '지금은 품절이에요, 비슷한 옷을 봐요' : k0 ? `내 ${k0}${wa2(k0)} 같이 입으면 완성돼요` : `내 옷장에 없던 ${item.kind || '옷'}이에요`;
+      /* 프로필(퍼스널컬러·체형)에서 나온 조언은 목록 맨 위에 보인다(무신사 실상품은 위 rows에 이미 들어 있다) */
+      const pers = [];
+      if (!mineIt && !R && hasProfile()) {
+        if (tf === true) pers.push(['컬러', `${pc}엔 ${item.color}${ga(item.color)} 잘 받아요`, `내 퍼스널컬러 ${pc} 기준이에요`]);
+        else if (tf === false) pers.push(['컬러', `${pc}엔 ${item.color}보다 ${tonePalette[pc].filter(c => c !== item.color).slice(0, 2).join('·')} 계열이 더 잘 받아요`, `내 퍼스널컬러 ${pc} 기준이에요`]);
+        else if (pc === '뉴트럴') pers.push(['컬러', '뉴트럴은 어떤 색이든 무난하게 받아요', '내 퍼스널컬러 뉴트럴 기준이에요']);
+        const bn = bodyNote(item); if (bn) pers.push(['체형', bn, `${profile.bodyShape} 기준이에요`]);
+      }
+      const rowsAll = [...pers, ...rows];
+      const k0 = pair[0] && nm(pair[0]), head =mineIt ? (info ? `${info.fit.replace(/ · /g, ', ')}이에요` : item.name) : item.sold ? '지금은 품절이에요, 비슷한 옷을 봐요' : k0 ? `내 ${k0}${wa2(k0)} 같이 입으면 완성돼요` : `내 옷장에 없던 ${item.kind || '옷'}이에요`;
       const body = [mineIt ? '' : whisperOf(item), entry && !mineIt ? `${ago(entry.savedAt) || '방금'} 찜했어요` : ''].filter(Boolean).join('. ');
+      const liked = isSaved(id), likeBtn = `<button type="button" class="pd2-like" aria-pressed="${liked}" aria-label="${liked ? '찜 빼기' : '찜하기'}" data-act="toggleLike" data-id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.200l-1.300-1.200C5.600 15.400 2.500 12.600 2.500 9.100 2.500 6.300 4.700 4 7.500 4c1.600 0 3.100.7 4.500 2.200C13.400 4.700 14.900 4 16.500 4c2.800 0 5 2.300 5 5.100 0 3.500-3.100 6.300-8.200 10.900z" fill="${liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"/></svg></button>`;
       const chips = [item.style, item.color, item.kind].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('');
       const trio = mineIt ? [] : [pair[0], item, pair[1]].filter(Boolean);
       const photo = (m, i, n) => m.id === id ? `<div class="pd2-pt me"><span class="pd2-ph me">${cutImg(m)}</span><small>${esc(m.name)}</small><em>보는 중</em></div>` : `<button type="button" class="pd2-pt" data-act="product" data-id="${m.id}" aria-label="${esc(m.name)} 보기"><span class="pd2-ph">${cutImg(m)}</span><small>${esc(m.name)}</small><em>${owned(m) ? '내 옷' : won(m.price)}</em></button>`;
       return [item.name, `<div class="pd2">
         <div class="pd2-hero${item.sold ? ' soldout' : ''}">${visual(item)}<span class="pd2-brand">${esc(mineIt ? '내 옷' : brandOf(item))}</span>${item.sold ? '<span class="so-tag">품절</span>' : ''}</div>
         <p class="pd2-lead">${esc(head)}</p>
-        ${item.sold ? '' : `<div class="pd2-list"><button type="button" class="pd2-link" data-act="popMix" data-id="${id}"><span>이 옷으로 코디하기</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`}
-        ${rows.length ? `<h5 class="pd2-sec">${mineIt ? '내가 산 옷 기준' : '내 옷장 기준'}</h5><div class="pd2-list">${rows.map(([t, v, sub]) => `<div class="pd2-fact"><em>${t}</em><div><b>${esc(v)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div></div>`).join('')}</div>` : ''}
+        ${item.sold || item.real ? '' : `<div class="pd2-list"><button type="button" class="pd2-link" data-act="popMix" data-id="${id}"><span>이 옷으로 코디하기</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`}
+        ${rowsAll.length ? `<h5 class="pd2-sec">${mineIt ? '내가 산 옷 기준' : '내 기준'}</h5><div class="pd2-list">${rowsAll.map(([t, v, sub]) => `<div class="pd2-fact"><em>${t}</em><div><b>${esc(v)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div></div>`).join('')}</div>` : ''}
         ${trio.length > 1 ? `<h5 class="pd2-sec">함께 입으면</h5><div class="pd2-trio">${trio.map((m, i) => photo(m, i, trio.length)).join('')}</div>` : ''}
-        ${mineIt ? '' : item.sold ? '' : `<h5 class="pd2-sec">가격</h5><div class="pd2-list pd2-buy"><div class="pd2-price"><b>${won(best.price)}</b>${best.price < item.price ? `<s>${won(item.price)}</s>` : ''}<small>${esc(best.shop)} 최저가</small></div>${offers.map(o => `<button type="button" class="pd2-offer" data-act="buyNow" data-id="${id}" data-shop="${esc(o.shop)}"><span>${esc(o.shop)}</span><b>${won(o.price)}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('')}</div>`}
-        ${ootdWith.length ? `<h5 class="pd2-sec">이 옷으로 입은 OOTD</h5><div class="alt-rail ootd-rail">${ootdWith.map(x => `<button type="button" class="alt" data-act="sheetLook" data-person="${x.pid}" data-i="${x.i}" aria-label="${esc(x.o.name)} 보기"><span class="photo">${lookImgHtml(x.o, state.explore.core)}</span>${esc(x.o.name)}</button>`).join('')}</div>` : ''}${sims.length ? `<h5 class="pd2-sec">비슷한 옷</h5><div class="alt-rail">${sims.map(a2 => `<button type="button" class="alt" data-act="product" data-id="${a2.id}" aria-label="${esc(a2.name)} 보기"><span class="photo">${visual(a2)}</span>${esc(a2.name)}<small>${won(a2.price)}</small></button>`).join('')}</div>` : ''}
-        ${info ? '<p class="pd-foot">소재, 핏, 후기, 가격은 시연용 예시예요.</p>' : ''}
-        <div class="pd2-bar">${mineIt ? `<div class="pd2-bp"><b>내 옷</b><small>추가 비용 없음</small></div><button type="button" class="pd2-go" data-act="pickFromSheet" data-id="${id}">${isPicked(id) ? '코디에서 빼기' : '코디에 담기'}</button>`
+        ${mineIt ? '' : item.sold ? '' : `<h5 class="pd2-sec">가격</h5><div class="pd2-list pd2-buy"><div class="pd2-price"><b>${won(best.price)}</b>${item.real ? `<s>${won(item.real.normalPrice)}</s>` : best.price < item.price ? `<s>${won(item.price)}</s>` : ''}<small>${esc(best.shop)} ${item.real ? `${item.real.discount}% 할인 중` : '최저가'}</small></div>${offers.map(o => `<button type="button" class="pd2-offer" data-act="buyNow" data-id="${id}" data-shop="${esc(o.shop)}"><span>${esc(o.shop)}</span><b>${won(o.price)}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('')}</div>`}
+        ${ootdWith.length ? `<h5 class="pd2-sec">이 옷으로 입은 OOTD</h5><div class="alt-rail ootd-rail">${ootdWith.map(x => `<button type="button" class="alt" data-act="sheetLook" data-person="${x.pid}" data-i="${x.i}" aria-label="${esc(x.o.name)} 보기"><span class="photo">${lookImgHtml(x.o, state.explore.core)}</span>${esc(x.o.name)}</button>`).join('')}</div>` : ''}${sims.length ? `<h5 class="pd2-sec">비슷한 상품</h5><div class="alt-rail">${sims.map(a2 => `<button type="button" class="alt" data-act="product" data-id="${a2.id}" aria-label="${esc(a2.name)} 보기"><span class="photo">${visual(a2)}</span>${esc(a2.name)}<small>${won(a2.price)}</small></button>`).join('')}</div>` : ''}
+        ${item.real ? `<p class="pd-foot">상품명, 가격, 후기, 사이즈 구성은 <a href="${item.real.url}" target="_blank" rel="noopener">무신사</a> 상품 페이지에서 ${item.real.asOf}에 가져왔어요. 사이즈 추천은 내 프로필 기준 예상이에요.</p>` : ''}
+        <div class="pd2-bar${mineIt ? ' none' : ''}">${mineIt ? ''
           : item.sold ? `<div class="pd2-bp"><b class="gray">품절</b><small>지금은 살 수 없어요</small></div><button type="button" class="pd2-go" data-act="restock" data-id="${id}">${restocked ? '알림 끄기' : '재입고 알림'}</button>`
-          : `<div class="pd2-bp"><b>${won(best.price)}</b><small>${esc(best.shop)} 최저가</small></div><span class="pd2-acts"><button type="button" class="pd2-go alt2" data-act="popMix" data-id="${id}">코디하기</button><button type="button" class="pd2-go" data-act="buyNow" data-id="${id}" data-shop="${esc(best.shop)}">구매하기</button></span>`}</div></div>`];
+          : `<div class="pd2-bp"><b>${won(best.price)}</b><small>${esc(best.shop)} ${item.real ? '판매가' : '최저가'}</small></div><span class="pd2-acts">${likeBtn}${item.real ? '' : `<button type="button" class="pd2-go alt2" data-act="popMix" data-id="${id}">코디하기</button>`}<button type="button" class="pd2-go" data-act="buyNow" data-id="${id}" data-shop="${esc(best.shop)}">구매하기</button></span>`}</div></div>`];
     }
     if (type === 'ootd') {
       const dr = state.ootdDraft || (state.ootdDraft = {img: '', items: []}), base = [...W.owned().map(x => W.item(x)), ...state.look.map(e => W.item(e.id))], more = dr.more ? W.catalog.filter(it => !it.sold) : [], pool = [...base, ...more].filter((it, i, a) => it && a.findIndex(z => z && z.id === it.id) === i).slice(0, dr.more ? 12 : 6);
@@ -1475,6 +1493,13 @@
         <button type="button" class="btn secondary block" data-act="weekReset">다시 올리기</button>
         <p class="wk-priv">시연에서는 미리 정한 방식으로 분석해요</p></div>`];
     }
+    if (type === 'folderName') {
+      const em = id, changed = Boolean(folderNames[em]);
+      return ['폴더 이름 바꾸기', `<p class="sub">${esc(em)} 폴더의 이름이에요. 담아 둔 옷은 그대로예요.</p>
+        <label class="field"><span>폴더 이름</span><input class="input name-input" id="fn-in" type="text" maxlength="10" value="${esc(fname(em))}" placeholder="${esc(FOLDER_NAME[em])}"></label>
+        <button type="button" class="btn primary block" data-act="folderNameSave" data-em="${esc(em)}">저장하기</button>
+        ${changed ? `<button type="button" class="link center" style="margin-top:12px" data-act="folderNameReset" data-em="${esc(em)}">원래 이름으로 (${esc(FOLDER_NAME[em])})</button>` : ''}`];
+    }
     if (type === 'tidy') {
       const {ents, why} = tidyPlan(), sugg = ents.filter(x => why.has(x.it.id));
       const picks = ents.filter(x => !why.has(x.it.id) && !x.it.sold && !owned(x.it) && toneFit(x.it) !== false).map(x => ({...x, pair: pairFor(x.it), wh: whisperOf(x.it)})).filter(x => x.pair.length).sort((x, y) => (y.wh ? 1 : 0) + y.pair.length - (x.wh ? 1 : 0) - x.pair.length).slice(0, 3);
@@ -1505,7 +1530,7 @@
     if (type === 'reason') {
       const d = state.reasonDraft || {reason: '', note: ''}, it = W.item(id);
       return ['어느 폴더에 담을까요?', `<p class="sub">${esc(it.name)}<br>이모지가 폴더예요. 옷장에서 이모지별로 모아 볼 수 있어요.</p>
-        <div class="opt-list">${EMOJI.map(([em, r]) => `<button type="button" class="opt" aria-pressed="${d.reason === r}" data-act="pickReason" data-v="${esc(r)}"><span>${em} ${esc(FOLDER_NAME[em])}</span><small>${d.reason === r ? '선택됨' : ''}</small></button>`).join('')}</div>
+        <div class="opt-list">${EMOJI.map(([em, r]) => `<button type="button" class="opt" aria-pressed="${d.reason === r}" data-act="pickReason" data-v="${esc(r)}"><span>${em} ${esc(fname(em))}</span><small>${d.reason === r ? '선택됨' : ''}</small></button>`).join('')}</div>
         <label class="field"><span>한 줄 메모 (선택)</span><input class="input" maxlength="40" data-note value="${esc(d.note)}" placeholder="예: 다음 달 월급 받으면"></label>
         <button type="button" class="btn primary block" data-act="saveReason" data-id="${id}">${isSaved(id) ? '수정하기' : '저장하기'}</button>`];
     }
@@ -1868,6 +1893,7 @@
     if (tap) lastTap = tap;
     const cur = state.route;
     state.history.push({...cur, explore: {...state.explore}, myTab: state.myTab, lookView: state.lookView ? {...state.lookView} : null, scroll: viewEl.scrollTop});
+    if (route.view !== cur.view) { state.tidyShown = false; state.tidyHidden = false; }
     state.route = route; render();
     if (route.view !== 'look') viewEl.scrollTop = 0;
   }
@@ -1889,6 +1915,7 @@
     if (state.route.view === name && !(name === 'explore' && state.explore.level !== 'universe') && !(name === 'bench' && wasOpen !== state.benchOpen)) return;
     state.history.length = 0;
     if (name === 'explore' && state.route.view === 'explore') state.explore = {level: 'universe', core: state.explore.core, person: null};
+    state.tidyShown = false; state.tidyHidden = false; /* 옷장에 들어올 때마다 먼털이가 다시 걸어 나온다(X로 치운 것도 다시 나온다) */
     state.route = {view: name}; if (name === 'explore') { /* 마지막 위치 유지 */ }
     dismissSheets(); render();
   }
@@ -2038,12 +2065,14 @@
     wCat: d => { state.wCat = d.v; state.wMenu = false; render({keepScroll: true}); buzz(6); },
     wMenu: () => { state.wMenu = !state.wMenu; render({keepScroll: true}); buzz(4); },
     wShow: d => { const cur = {mine: true, wish: true, ...(state.wShow || {})}; cur[d.k] = !cur[d.k]; if (!cur.mine && !cur.wish) cur[d.k === 'mine' ? 'wish' : 'mine'] = true; state.wShow = cur; render({keepScroll: true}); buzz(6); },
+    folderNameSave: d => { const v = (document.getElementById('fn-in')?.value || '').trim().slice(0, 10); if (v && v !== FOLDER_NAME[d.em]) folderNames[d.em] = v; else delete folderNames[d.em]; store.set(FOLDER_NAME_KEY, folderNames); dismissSheets(); render({keepScroll: true}); toast('폴더 이름을 바꿨어요'); buzz(8); },
+    folderNameReset: d => { delete folderNames[d.em]; store.set(FOLDER_NAME_KEY, folderNames); dismissSheets(); render({keepScroll: true}); toast('원래 이름으로 돌렸어요'); buzz(6); },
     wFolder: d => { state.wFolder = d.v; state.wView = d.v ? 'wish' : 'all'; state.wMenu = false; render({keepScroll: true}); buzz(4); },
     setFolder: d => {
       const em = d.em, f = EMOJI.find(([x]) => x === em); if (!f) return; const label = f[1], e = state.look.find(x => x.id === d.id);
       if (e && e.reason === label) { e.reason = ''; toast('폴더에서 뺐어요'); }
-      else if (e) { e.reason = label; toast(`${em} ${FOLDER_NAME[em]} 폴더에 담았어요`); }
-      else { state.look.push({id: d.id, folder: null, savedAt: Date.now(), reason: label}); toast(`${em} ${FOLDER_NAME[em]} 폴더에 담았어요`); }
+      else if (e) { e.reason = label; toast(`${em} ${fname(em)} 폴더에 담았어요`); }
+      else { state.look.push({id: d.id, folder: null, savedAt: Date.now(), reason: label}); toast(`${em} ${fname(em)} 폴더에 담았어요`); }
       saveLook(); buzz(8); renderSheets(true); renderTabs(); if (state.route.view === 'my') render({keepScroll: true});
     },
     buyNow: d => { const it = W.item(d.id), o = offersOf(it), pick = (d.shop && o.find(x => x.shop === d.shop)) || o[0] || {shop: it.shop, price: it.price}; state.buy = {id: d.id, ...pick}; openSheet('seller', d.id); },
@@ -2087,7 +2116,8 @@
       loadBench(snapFit(slots), {name: '', personId: null});
       if (state.sheets.some(x => x.type === 'mixed')) renderSheets(true); else openSheet('mixed'); buzz(10);
     },
-    tidyOpen: () => { store.set(TIDY_SNOOZE_KEY, String(Date.now() + 3 * 864e5)); render({keepScroll: true}); openSheet('tidy'); },
+    tidyOpen: () => { openSheet('tidy'); },
+    tidyHide: () => { state.tidyHidden = true; render({keepScroll: true}); buzz(6); },
     fitMine: d => { state.fitMine = d.v; state.fitFixed = []; state.fitSeen = new Set(); ACT.mix(); },
     mixKeep: () => { let n = 0; lookItems().forEach(({it}) => { if (!owned(it) && !it.sold && !isSaved(it.id)) { state.look.push({id: it.id, folder: null, savedAt: Date.now()}); n++; } }); saveLook(); dismissSheets(); renderTabs(); render({keepScroll: true}); toast(n ? `같이 코디된 상품 ${n}개를 담았어요` : '이미 모두 담겨 있어요'); buzz(10); },
     mix: () => {
@@ -2256,7 +2286,7 @@
   const deskDate = () => { const d = new Date(), m = d.getMonth() + 1, w = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][d.getDay()], sea = m >= 3 && m <= 5 ? 'MILD' : m >= 6 && m <= 8 ? 'WARM' : m >= 9 && m <= 11 ? 'CHILLY' : 'COLD'; return `${String(m).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} ${w} · ${sea}`; };
   function setDeskTitle() { const c = deskCore(), el = document.getElementById('desk-title'); if (el) { el.querySelector('.t').textContent = EN_NAME[c.id] || c.name; el.querySelector('.sub').textContent = `(${c.desc})`; el.dataset.core = c.id; } }
   /* 코디 보드용 누끼(배경 없는 PNG). 파일은 assets/cut/<상품id>.png */
-  const CUT_IDS = new Set(['knit', 'denim', 'bag', 'shoes', 'blazer', 'hood', 'slacks', 'blue-jeans', 'midi-skirt', 'loafers', 'sneakers', 'mary-janes', 'tote', 'crossbody', 'pouch', 'owned-knit', 'owned-shirt', 'owned-denim', 'owned-slacks', 'owned-boots', 'owned-sneakers', 'owned-bag', 'owned-tote']);
+  const CUT_IDS = new Set(['knit', 'denim', 'bag', 'shoes', 'blazer', 'hood', 'slacks', 'blue-jeans', 'midi-skirt', 'loafers', 'sneakers', 'mary-janes', 'tote', 'crossbody', 'pouch', 'owned-knit', 'owned-shirt', 'owned-denim', 'owned-slacks', 'owned-boots', 'owned-sneakers', 'owned-bag', 'owned-tote', 'knit-2', 'knit-3', 'blazer-2', 'hood-2', 'tee-2', 'tee-3', 'slacks-2', 'slacks-3', 'denim-2', 'skirt-2', 'loafers-2', 'sneakers-2', 'shoes-2', 'mary-janes-2', 'bag-2', 'tote-2', 'crossbody-2', 'blazer-3', 'hood-3', 'skirt-3', 'loafers-3', 'sneakers-3', 'shoes-3', 'mary-janes-3', 'tote-3', 'crossbody-3']);
   const cutImg = it => CUT_IDS.has(it.id) ? `<img src="assets/cut/${it.id}.png" alt="" draggable="false">` : `<span class="fp-fallback">${visual(it)}</span>`;
   const FIT_NAMES = ['Today\'s fit', 'Main character fit', 'Weekend fit', 'Lazy day fit', 'Date night fit', 'Coffee run fit'];
   /* 메시지 입력창이 한 글자씩 타이핑되고, 그동안 모델과 상품이 차례로 나타난다 */
@@ -2379,6 +2409,7 @@
   const OFFER_SHOPS = ['무신사', '29CM', '에이블리', '지그재그', 'W컨셉'];
   function offersOf(it) {
     if (!it || !it.price) return [];
+    if (it.real) return [{shop: it.shop, price: it.price, lowest: true}];
     const list = [{shop: it.shop, price: it.price}], others = OFFER_SHOPS.filter(x => x !== it.shop);
     for (let i = 0; i < 3; i++) list.push({shop: others[i], price: Math.round(it.price * (0.9 + (hash(it.id + others[i]) % 17) / 100) / 100) * 100});
     list.sort((x, y) => x.price - y.price); list.forEach((o, i) => { o.lowest = i === 0; });
@@ -2387,36 +2418,49 @@
   /* 꾹 눌러 다는 이모지 = 폴더. 옷장에서 이모지별로 모아 볼 수 있다. */
   const EMOJI = [['💰', '곧 살 거예요'], ['👕', '코디 참고용이에요'], ['👀', '지켜보는 중이에요'], ['🤍', '그냥 예뻐서요']];
   const FOLDER_NAME = {'💰': '살 거예요', '👕': '코디 참고', '👀': '지켜보는 중', '🤍': '그냥 좋아요'};
+  /* 폴더 이름은 바꿀 수 있다. 저장하는 건 이모지별 이름뿐이고, 담긴 옷을 가르는 기준(reason 문구)은 그대로다. */
+  const FOLDER_NAME_KEY = 'otgalpi.v3.folderNames';
+  let folderNames = (() => { try { const v = store.get(FOLDER_NAME_KEY); return v && typeof v === 'object' ? v : {}; } catch { return {}; } })();
+  const fname = em => folderNames[em] || FOLDER_NAME[em] || '';
+  /* 내 옷도 꾹 눌러 폴더를 바꾼다. 내 옷은 찜 목록이 아니라서 폴더를 따로 저장한다: {옷 id: 폴더 이유 문구} */
+  const MINE_FOLDER_KEY = 'otgalpi.v3.mineFolders';
+  let mineFolders = (() => { try { const v = store.get(MINE_FOLDER_KEY); return v && typeof v === 'object' ? v : {}; } catch { return {}; } })();
+  const mineEm = id => folderEm({reason: mineFolders[id]});
+  const saveMine = () => store.set(MINE_FOLDER_KEY, mineFolders);
   const folderEm = e => { if (!e || !e.reason) return ''; const f = EMOJI.find(([, lb]) => lb === e.reason); return f ? f[0] : legacyReasons.includes(e.reason) ? '👀' : ''; };
   function closeEmoji() { document.getElementById('emoji-tip')?.remove(); }
   /* 폴더 아이콘: iMessage 탭백처럼 회색 글리프. 💰=!! · 👕=좋아요 · 👀=? · 🤍=하트 */
   const GLYPH = {
     '🤍': '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21.200l-1.300-1.200C5.600 15.400 2.500 12.600 2.500 9.100 2.500 6.300 4.700 4 7.500 4c1.600 0 3.100.7 4.500 2.200C13.400 4.700 14.900 4 16.500 4c2.800 0 5 2.300 5 5.100 0 3.500-3.100 6.300-8.200 10.900z"/></svg>',
     '👕': '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 10v11H4a1.500 1.500 0 0 1-1.500-1.500v-8A1.500 1.500 0 0 1 4 10zm2 0 3-7.200c1.700 0 3 1.500 2.700 3.200L14.200 10h5a2 2 0 0 1 1.900 2.500l-1.900 7.500a2 2 0 0 1-1.900 1.500H9z"/></svg>',
-    '💰': '<span class="gl-t">!!</span>',
-    '👀': '<span class="gl-t">?</span>'
+    '💰': '<span class="tb-t">!!</span>',
+    '👀': '<span class="tb-t">?</span>'
   };
   const folderGlyph = em => GLYPH[em] || '';
   function quickSave(id) {
     closeEmoji(); const it = W.item(id); if (!it) return;
-    const cur = state.look.find(e => e.id === id)?.reason, tip = document.createElement('div');
+    const mineIt = owned(it), cur = mineIt ? mineFolders[id] : state.look.find(e => e.id === id)?.reason, tip = document.createElement('div');
     tip.id = 'emoji-tip'; tip.setAttribute('role', 'menu'); tip.setAttribute('aria-label', '담기 이모지');
-    const curEm = folderEm({reason: cur}); tip.innerHTML = EMOJI.map(([em, label]) => `<button type="button" role="menuitem" data-r="${esc(label)}" data-em="${em}" aria-label="${esc(FOLDER_NAME[em])} 폴더" aria-pressed="${curEm === em}"><i class="tb">${folderGlyph(em)}</i></button>`).join('');
+    const curEm = folderEm({reason: cur}); tip.innerHTML = EMOJI.map(([em, label]) => `<button type="button" role="menuitem" data-r="${esc(label)}" data-em="${em}" aria-label="${esc(fname(em))} 폴더" aria-pressed="${curEm === em}"><i class="tb">${folderGlyph(em)}</i></button>`).join('');
     document.body.appendChild(tip);
     const w = tip.offsetWidth, x = Math.min(Math.max(lastTap.x - w / 2, 8), window.innerWidth - w - 8), y = Math.max(lastTap.y - 70, 8);
     tip.style.left = x + 'px'; tip.style.top = y + 'px';
     tip.addEventListener('click', ev => {
       const b = ev.target.closest('button'); if (!b) return; ev.stopPropagation();
       const reason = b.dataset.r, e = state.look.find(x2 => x2.id === id);
+      if (mineIt) {
+        if (mineFolders[id] === reason) { delete mineFolders[id]; toast('폴더에서 뺐어요'); } else { mineFolders[id] = reason; toast(`${fname(b.dataset.em)} 폴더에 담았어요`); }
+        saveMine(); buzz(10); closeEmoji(); wnPopClose(); if (state.route.view === 'my') render({keepScroll: true}); else renderTabs(); return;
+      }
       if (e && e.reason === reason) { state.look = state.look.filter(x2 => x2.id !== id); toast('폴더에서 뺐어요'); }
-      else if (e) { e.reason = reason; toast(`${FOLDER_NAME[b.dataset.em]} 폴더에 담았어요`); }
-      else { state.look.push({id, folder: null, savedAt: Date.now(), reason}); toast(`${FOLDER_NAME[b.dataset.em]} 폴더에 담았어요`); }
+      else if (e) { e.reason = reason; toast(`${fname(b.dataset.em)} 폴더에 담았어요`); }
+      else { state.look.push({id, folder: null, savedAt: Date.now(), reason}); toast(`${fname(b.dataset.em)} 폴더에 담았어요`); }
       saveLook(); buzz(10); closeEmoji(); wnPopClose(); if (state.route.view === 'my') render({keepScroll: true}); else renderTabs();
     });
     setTimeout(() => { const off = ev => { if (!ev.target.closest('#emoji-tip')) { closeEmoji(); document.removeEventListener('pointerdown', off, true); } }; document.addEventListener('pointerdown', off, true); }, 0);
   }
   let lp = null, lpFired = false;
-  const LP_SEL = '.wh-card[data-id], .pf-th[data-id], .fcard[data-id], .item[data-id], .pc[data-id], .pc2[data-id], .hanger[data-id], .seed[data-id]';
+  const LP_SEL = '.wh-card[data-id], .pf-th[data-id], .fcard[data-id], .item[data-id], .pc[data-id], .pc2[data-id], .hanger[data-id], .seed[data-id], .lk-it[data-id], .mi[data-id], .alt[data-id], .pd2-pt[data-id]';
   const lpClear = () => { if (lp) { clearTimeout(lp.t); lp = null; } };
   document.addEventListener('pointerdown', e => {
     lastTap = {x: e.clientX, y: e.clientY};
@@ -2427,6 +2471,31 @@
   document.addEventListener('pointerup', () => { lpClear(); if (lpFired) setTimeout(() => { lpFired = false; }, 120); }, true); document.addEventListener('pointercancel', lpClear, true);
   document.addEventListener('click', e => { if (lpFired) { lpFired = false; e.stopPropagation(); e.preventDefault(); } }, true);
   document.addEventListener('contextmenu', e => { if (e.target.closest(LP_SEL)) e.preventDefault(); });
+  /* 먼털이를 옆으로 밀면 이번 방문 동안 치운다(X와 같다). 밀고 뗐을 때 시트가 열리지 않게 click을 막는다. */
+  let tw = null, twAt = 0;
+  const twEls = t => [t.b, t.b.parentElement && t.b.parentElement.querySelector('.fx-tidy-x')].filter(Boolean);
+  document.addEventListener('pointerdown', e => { const b = e.target.closest('.fx-tidy'); if (!b || e.target.closest('.fx-tidy-x')) return; tw = {b, x: e.clientX, y: e.clientY, dx: 0, moved: false}; }, true);
+  document.addEventListener('pointermove', e => {
+    if (!tw) return; const dx = e.clientX - tw.x, dy = e.clientY - tw.y;
+    if (!tw.moved && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) tw.moved = true;
+    if (!tw.moved) return; tw.dx = dx;
+    twEls(tw).forEach(el => { el.style.transition = 'none'; el.style.transform = `translateX(${dx}px)`; el.style.opacity = String(Math.max(.25, 1 - Math.abs(dx) / 160)); });
+  }, true);
+  const twEnd = () => {
+    if (!tw) return; const t = tw; tw = null; if (!t.moved) return; twAt = Date.now();
+    if (Math.abs(t.dx) > 50) { state.tidyHidden = true; render({keepScroll: true}); buzz(8); }
+    else twEls(t).forEach(el => { el.style.transition = 'transform .2s, opacity .2s'; el.style.transform = ''; el.style.opacity = ''; });
+  };
+  document.addEventListener('pointerup', twEnd, true); document.addEventListener('pointercancel', twEnd, true);
+  /* 폴더 칩을 꾹 누르면 폴더 이름을 바꾸는 시트가 뜬다. 한 번 누르는 건 그대로 폴더 보기다. */
+  let fcp = null, fcFired = false;
+  const fcClear = () => { if (fcp) { clearTimeout(fcp.t); fcp = null; } };
+  document.addEventListener('pointerdown', e => { const c = e.target.closest('.fx-c[data-em]'); if (!c) return; fcClear(); fcp = {x: e.clientX, y: e.clientY, t: setTimeout(() => { fcp = null; fcFired = true; buzz(14); openSheet('folderName', c.dataset.em); }, 520)}; }, true);
+  document.addEventListener('pointermove', e => { if (fcp && Math.hypot(e.clientX - fcp.x, e.clientY - fcp.y) > 10) fcClear(); }, true);
+  document.addEventListener('pointerup', () => { fcClear(); if (fcFired) setTimeout(() => { fcFired = false; }, 150); }, true); document.addEventListener('pointercancel', fcClear, true);
+  document.addEventListener('click', e => { if (fcFired && e.target.closest('.fx-c')) { e.stopPropagation(); e.preventDefault(); } }, true);
+  document.addEventListener('contextmenu', e => { if (e.target.closest('.fx-c[data-em]')) e.preventDefault(); });
+  document.addEventListener('click', e => { if (Date.now() - twAt < 400 && e.target.closest('.fx-tidy')) { e.stopPropagation(); e.preventDefault(); } }, true);
   document.addEventListener('click', e => {
     const el = e.target.closest('[data-act]');
     if (!el || el.disabled) return;
