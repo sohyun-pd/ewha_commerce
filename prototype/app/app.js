@@ -435,8 +435,6 @@
   }
   function viewOnboarding() {
     const d = state.draft, s = state.step, key = ONB[s];
-    if (s === ONB.length) return `<div class="onb"><div class="tuning"><div><div class="orbit-demo" aria-hidden="true">${['#d3dde9', '#e6e6e4', '#c9d3cc'].map((c, i) => `<span class="tune-orb" style="--c:${c};--i:${i};--x:${[-120, 0, 120][i]}px;--y:${[-90, 110, -40][i]}px;--r:${[-30, 20, 40][i]}deg"></span>`).join('')}</div>
-      <h1 class="page-title">취향 맞추는 중<br>…</h1><p class="lead">알려준 정보로 피드와 옷 제안을<br>조용히 맞춰 둘게요.</p></div></div></div>`;
     if (key === 'looks') return `<div class="onb"><div class="step bk-step">${bookHtml()}</div></div>`;
     return `<div class="onb"><div class="ob-folder" id="ob-folder">
       <div class="ob-card"><p class="ob-tags" id="ob-tags">${obTags(key)}</p><p class="ob-sub" id="ob-sub"><b>${OBQ[key][0]}</b><span>${OBQ[key][1]}</span></p><div class="ob-opts" id="ob-opts">${obInner(key)}</div></div></div></div>`;
@@ -2194,7 +2192,6 @@
   async function finishOnboarding(saved) {
     store.set(KEYS.onboarded, 'done'); state.draft = null;
     if (state.editing) { state.editing = false; state.step = 0; state.route = {view: 'my'}; state.history.length = 0; state.feedShown = false; render(); toast(saved ? '내 정보를 반영했어요. 피드가 달라졌어요' : '닫았어요'); return; }
-    if (saved) { state.step = ONB.length; render(); await wait(RM ? 0 : 2200); }
     state.step = 0; state.history.length = 0; state.route = {view: 'explore'}; state.explore = {level: 'universe', core: 'clean', person: null}; state.enter = 'in'; render();
   }
 
