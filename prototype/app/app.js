@@ -1791,12 +1791,12 @@
     const els = [...field.querySelectorAll('.pl')], ptrs = [...field.querySelectorAll('.ptr')], layers = [$('s1'), $('s2'), $('s3')], neb = stage.querySelector('.sp-neb');
     const P = cores.map(c => ({c, x: c.wx, y: c.wy, s: c.ws}));
     let focus = Math.max(0, cores.findIndex(c => c.id === state.explore.core)); document.getElementById('gc-' + cores[focus].id)?.classList.add('on');
-    let ox = P[focus].x, oy = P[focus].y, tx = ox, ty = oy, raf = 0, drag = null, hinted = false, wheelT = 0;
+    let ox = P[focus].x, oy = P[focus].y, tx = ox, ty = oy, raf = 0, drag = null, hinted = false, wheelT = 0, listControlling = false, listTimer = 0, listRelease = 0;
     const lo = {x: Math.min(...P.map(p => p.x)) - 60, y: Math.min(...P.map(p => p.y)) - 60}, hi = {x: Math.max(...P.map(p => p.x)) + 60, y: Math.max(...P.map(p => p.y)) + 60};
     const nearest = (x, y) => P.reduce((bi, p, i) => Math.hypot(p.x - x, p.y - y) < Math.hypot(P[bi].x - x, P[bi].y - y) ? i : bi, 0);
     const setFocus = i => {
       if (i === focus) return; focus = i; const c = cores[i]; state.explore.core = c.id; buzz(6);
-      document.querySelectorAll('.gcard').forEach(e => e.classList.toggle('on', e.id === 'gc-' + c.id)); centerGcard(c.id);
+      document.querySelectorAll('.gcard').forEach(e => e.classList.toggle('on', e.id === 'gc-' + c.id)); if (!listControlling) centerGcard(c.id);
     };
     const decos = [...field.querySelectorAll('.dp')];
     /* 추구미끼리 이어진 선: 같은 사람이 입은 무드끼리, 가까운 둘씩 */
@@ -1822,6 +1822,28 @@
     const loop = () => { raf = 0; if (!drag) { ox += (tx - ox) * .14; oy += (ty - oy) * .14; if (Math.hypot(tx - ox, ty - oy) < .3) { ox = tx; oy = ty; } } paint(); if (drag || ox !== tx || oy !== ty) raf = requestAnimationFrame(loop); };
     const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
     const glide = i => { tx = P[i].x; ty = P[i].y; if (RM) { ox = tx; oy = ty; paint(); } else kick(); };
+    const cards = $('gcards');
+    if (cards) {
+      const beginList = () => { listControlling = true; clearTimeout(listRelease); };
+      cards.addEventListener('pointerdown', beginList, {passive: true});
+      cards.addEventListener('wheel', beginList, {passive: true});
+      cards.addEventListener('scroll', () => {
+        if (!listControlling) return;
+        clearTimeout(listTimer); clearTimeout(listRelease);
+        listTimer = setTimeout(() => {
+          const box = cards.getBoundingClientRect(), mid = box.left + box.width / 2;
+          const nearestCard = [...cards.querySelectorAll('.gcard')].reduce((best, card) => {
+            const r = card.getBoundingClientRect(), distance = Math.abs(r.left + r.width / 2 - mid);
+            return !best || distance < best.distance ? {card, distance} : best;
+          }, null);
+          const index = nearestCard ? cores.findIndex(c => c.id === nearestCard.card.dataset.core) : -1;
+          if (index >= 0) { hide(); glide(index); }
+          listRelease = setTimeout(() => { listControlling = false; }, 1000);
+        }, 120);
+      }, {passive: true});
+      cards.addEventListener('pointerup', () => { clearTimeout(listRelease); listRelease = setTimeout(() => { listControlling = false; }, 1200); }, {passive: true});
+      cards.addEventListener('pointercancel', () => { clearTimeout(listRelease); listRelease = setTimeout(() => { listControlling = false; }, 1200); }, {passive: true});
+    }
     const hide = () => { if (!hinted) { hinted = true; $('uhint')?.classList.add('gone'); } };
     const enter = () => ACT.zoomCore({core: cores[focus].id}, els[focus]);
     uni = {step: () => {}};
