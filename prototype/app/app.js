@@ -72,7 +72,7 @@
   const genders = [['f', '여성'], ['m', '남성'], ['x', '상관없어요', '여성·남성 룩을 모두 볼게요']];
   const ageRanges = ['10대', '20대 초반', '20대 후반', '30대', '40대 이상'];
   const budgetOpts = [[5, '5만원'], [10, '10만원'], [20, '20만원'], [30, '30만원 이상'], [0, '정하지 않을래요']];
-  const ONB = ['gender', 'age', 'body', 'color', 'budget', 'closet', 'looks']; /* 토스처럼 한 화면에 한 질문 */
+  const ONB = ['gender', 'age', 'body', 'color', 'budget', 'closet', 'looks', 'photos']; /* 토스처럼 한 화면에 한 질문 */
   const styleNames = ['청순힙', '미니멀', '캐주얼', '오피스', '빈티지', '스트리트', '페미닌'];
   const moodTone = {청순힙: ['#e9eef5', '#d3dde9', '#f6f8fb', '청순한데 힙하게'], 미니멀: ['#f1f1ef', '#e2e2df', '#ffffff', '덜어낸 편안함'], 캐주얼: ['#e4ecf4', '#cddae8', '#f4f8fc', '매일 손이 가는'], 오피스: ['#e8e9ee', '#d4d7e0', '#f6f6f9', '일 잘하는 단정함'], 빈티지: ['#efebe8', '#ddd5d0', '#faf7f5', '오래 입은 멋'], 스트리트: ['#e6ece8', '#d0dbd3', '#f5f9f6', '자유롭게 삐딱하게'], 페미닌: ['#f0e9ec', '#e0d4d9', '#faf6f8', '부드럽고 사랑스럽게']};
   const moodLegacy = {청순힙: 'hood', 미니멀: 'knit', 캐주얼: 'denim', 오피스: 'blazer', 빈티지: 'bag', 스트리트: 'senior', 페미닌: 'girl'};
@@ -123,7 +123,7 @@
   const savedIds = () => state.look.map(e => e.id);
   /* 입력칸 값 읽기: ion-input의 내부 input까지 확인하고 숫자만 뽑는다 */
   const readNum = id => { const el = document.getElementById(id); if (!el) return 0; const inner = el.querySelector && el.querySelector('input'); const raw = (inner && inner.value !== '' ? inner.value : el.value) ?? ''; return Number(String(raw).replace(/[^\d.]/g, '')) || 0; };
-  const saveLook = () => store.set(KEYS.look, state.look);
+  const saveLook = () => { if (new URLSearchParams(location.search).get('preview') !== 'tidy') store.set(KEYS.look, state.look); };
   /* 담은 지 3개월 동안 열어보지 않으면 자동 정리 (14일 전부터 미리 알려 준다) */
   const EXPIRE_MS = 90 * 864e5, WARN_MS = 14 * 864e5, SWEPT_KEY = 'otgalpi.v3.swept';
   const lastSeen = e => e.seenAt || e.savedAt || 0;
@@ -357,7 +357,7 @@
   function lookName() { return state.lookView ? (W.outfits(state.lookView.personId)[state.lookView.index]?.name || 'OOTD') : 'OOTD'; }
   function header() {
     const v = state.route.view, ex = state.explore;
-    if (v === 'onboarding') return `<span class="brand">${BRAND}</span>${state.step < ONB.length ? `<button type="button" class="btn soft small" data-act="skipOnboarding">${state.editing ? '닫기' : '건너뛰기'}</button>` : '<span></span>'}`;
+    if (v === 'onboarding') return `<span class="brand onb-brand"><img src="assets/logo.svg" alt="옷갈피"></span>${state.step < ONB.length ? `<button type="button" class="btn soft small" data-act="skipOnboarding">${state.editing ? '닫기' : '건너뛰기'}</button>` : '<span></span>'}`;
     if (v === 'my' || v === 'look' || (v === 'explore' && ex.level === 'universe')) return '';
     let title = {bench: '옷장', wardrobe: '내 옷장', archive: '지난 기록', fitmap: '내 코디 지도'}[v] || '';
     if (v === 'explore') title = ex.level === 'core' ? cores.find(c => c.id === ex.core).name : people[ex.person]?.label;
@@ -403,7 +403,7 @@
 
   /* ── 온보딩 ─────────────────────────────── */
   /* 온보딩: 폴더(카드) 안에서 입력 항목이 위로 사라지며 다음 항목이 올라온다 */
-  const OBQ = {gender: ['성별이 어떻게 되세요?', '성별에 맞는 룩을 보여드릴게요'], age: ['나이대를 알려주세요', '편하게 골라 주세요'], body: ['체형과 키를 알려주세요', '아는 만큼만 적어도 돼요'], color: ['퍼스널 컬러가 뭐예요?', '모르면 넘어가도 돼요'], budget: ['이번 달 옷 예산은요?', '넣으면 그 이하 옷만 보여 드려요'], closet: ['쇼핑 기록을 가져올까요?', '가져오면 내 옷이 옷장에 채워져요']};
+  const OBQ = {gender: ['성별이 어떻게 되세요?', '성별에 맞는 룩을 보여드릴게요'], age: ['나이대를 알려주세요', '편하게 골라 주세요'], body: ['체형과 키를 알려주세요', '아는 만큼만 적어도 돼요'], color: ['퍼스널 컬러가 뭐예요?', '모르면 넘어가도 돼요'], budget: ['이번 달 옷 예산은요?', '넣으면 그 이하 옷만 보여 드려요'], closet: ['결제 내역을 불러올까요?', '고른 쇼핑몰의 구매 기록만 옷장에 담아요']};
   const obTags = () => 'Just a few seconds';
   const obPills = (name, opts) => opts.map(([v, l]) => `<button type="button" class="ob-pill${opts.length > 4 ? ' sm' : ''}" aria-pressed="${String(state.draft[name]) === String(v)}" data-act="obPick" data-name="${name}" data-v="${v}">${l}</button>`).join('');
   function obInner(key) {
@@ -413,8 +413,8 @@
     if (key === 'body') return obPills('bodyShape', bodyShapes.map(b => [b, b])) + `<div class="ob-two"><label class="field"><span>키 (cm)</span><input class="input" id="ob-height" type="number" min="50" max="280" step="0.1" inputmode="decimal" placeholder="입력 안 함" value="${d.height}"></label><label class="field"><span>몸무게 (kg)</span><input class="input" id="ob-weight" type="number" min="15" max="500" step="0.1" inputmode="decimal" placeholder="입력 안 함" value="${d.weight}"></label></div>`;
     if (key === 'color') return `<div class="ob-sw">${personalColors.map(c => `<button type="button" class="swatch" style="--c:${swatchColor[c]}" aria-pressed="${d.personalColor === c}" data-act="obPick" data-name="personalColor" data-v="${c}"><i></i>${c}</button>`).join('')}</div>`;
     if (key === 'closet') {
-      const shops = d.shops || (d.shops = store.get('otgalpi.v3.shops') || []), mine = W.owned().map(id => W.item(id)).filter(Boolean).slice(0, 8);
-      return `${['무신사', '29CM', '에이블리', '지그재그', 'W컨셉'].map(n => `<button type="button" class="ob-pill sm" aria-pressed="${shops.includes(n)}" data-act="obShop" data-v="${n}">${n}</button>`).join('')}<div class="ob-got">${shops.length ? `<p>내 옷 ${mine.length}벌을 가져왔어요</p><div class="ob-got-row">${mine.map(it => `<span>${cutImg(it)}</span>`).join('')}</div><small>시연이라 예시 기록으로 채워져요</small>` : '<p>연결은 나중에 해도 돼요</p>'}</div>`;
+      const shops = d.shops || (d.shops = store.get('otgalpi.v3.shops') || []), imported = d.historyImported && shops.length;
+      return `<p class="ob-import-help">구매 기록만 사용하고, 결제 금액은 불러오지 않아요</p>${['무신사', '29CM', '에이블리', '지그재그', 'W컨셉'].map(n => `<button type="button" class="ob-pill sm" aria-pressed="${shops.includes(n)}" data-act="obShop" data-v="${n}">${n}</button>`).join('')}${imported ? `<p class="ob-import-done" aria-live="polite">✓ 구매한 옷 ${W.owned().length}벌을 옷장에 담았어요</p>` : ''}`;
     }
     return obPills('budgetMan', budgetOpts);
   }
@@ -433,17 +433,25 @@
       obBusy = false;
     });
   }
+  function demoGallery() { const photos = ['assets/ootd-camera-demo.jpg', 'assets/daily/clean.jpg', 'assets/daily/minimal.jpg', 'assets/daily/office.jpg', 'assets/daily/vintage.jpg', 'assets/daily/f-senior.jpg'], multi = state.route.view === 'onboarding', selected = multi ? (state.draft.demoPicks || []) : []; return `<section class="demo-gallery" aria-label="사진 앨범"><header><button type="button" data-act="demoGalleryClose" aria-label="뒤로">‹</button><b>최근 항목</b><span></span></header><div>${photos.map((src, i) => `<button type="button" data-act="demoGalleryPick" data-i="${i}" aria-label="${i + 1}번째 사진 선택" aria-pressed="${selected.includes(i)}"><img src="${src}" alt="">${multi ? `<span class="demo-check">${selected.includes(i) ? '✓' : ''}</span>` : ''}</button>`).join('')}</div>${multi ? `<button type="button" class="demo-gallery-done" data-act="demoGalleryDone" ${selected.length ? '' : 'disabled'}>${selected.length ? selected.length + '장 불러오기' : '사진 선택'}</button>` : ''}</section>`; }
   function viewOnboarding() {
     const d = state.draft, s = state.step, key = ONB[s];
-    if (s === ONB.length) return `<div class="onb"><div class="tuning"><div><div class="orbit-demo" aria-hidden="true">${['#d3dde9', '#e6e6e4', '#c9d3cc'].map((c, i) => `<span class="tune-orb" style="--c:${c};--i:${i};--x:${[-120, 0, 120][i]}px;--y:${[-90, 110, -40][i]}px;--r:${[-30, 20, 40][i]}deg"></span>`).join('')}</div>
-      <h1 class="page-title">취향 맞추는 중<br>…</h1><p class="lead">알려준 정보로 피드와 옷 제안을<br>조용히 맞춰 둘게요.</p></div></div></div>`;
+    if (s === ONB.length) {
+      const posted = ootdList().slice(0, 3), today = new Date();
+      const cards = posted.length ? posted.map(o => `<span class="onb-diary-card"><img src="${o.img}" alt=""><b>${o.m}월 ${o.d}일</b></span>`).join('') : `<span class="onb-diary-card blank"><b>${today.getMonth() + 1}월 ${today.getDate()}일</b><small>첫 코디를<br>기다리고 있어요</small></span>`;
+      return `<div class="onb"><div class="onb-diary"><p class="eyebrow">MY DIARY</p><h1 class="page-title">내 다이어리를<br>준비했어요</h1><p class="lead">등록한 코디는 날짜에 맞춰 저장되고,<br>먼털이의 한 줄 조언도 함께 남겨져요.</p><div class="onb-diary-cards">${cards}</div></div></div>`;
+    }
+    if (key === 'photos' && !d.ootdCameraOpen) return `<div class="onb ob-camera-intro-page"><div class="ob-folder"><div class="ob-card"><p class="ob-tags">${obTags()}</p><p class="ob-sub"><b>일주일 코디를 등록하면<br>맞춤형 제안이 다이어리에 기록돼요</b><span>오늘의 코디부터 남겨볼까요?</span></p><div class="ob-camera-preview" aria-hidden="true"><span><img src="assets/daily/minimal.jpg" alt=""></span><span><img src="assets/ootd-camera-demo.jpg" alt=""></span><span><img src="assets/daily/clean.jpg" alt=""></span></div></div></div></div>`;
+    if (key === 'photos') return `<div class="onb ob-camera"><div class="ootd-camera"><header class="ootd-camera-head"><button type="button" data-act="obCameraBack" aria-label="이전">‹</button><h2>오늘의 코디</h2><span></span></header><div class="ootd-camera-frame"><div class="ootd-camera-demo"><img src="assets/ootd-camera-demo.jpg" alt=""><svg viewBox="0 0 720 1280" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><ellipse cx="352" cy="158" rx="70" ry="88"/><path d="M282 252 Q351 278 422 252 M282 252 Q232 272 207 335 L159 510 M422 252 Q473 269 500 332 L533 499 M264 287 L247 573 Q350 592 452 573 L438 287 M275 607 L249 844 L262 1095 M420 607 L458 844 L464 1095"/></svg><p class="ootd-guide-hint">가이드에 맞춰 촬영하면<br>더 정확하게 분석할 수 있어요</p></div></div><div class="ootd-camera-controls"><button type="button" class="ootd-gallery" data-act="demoGalleryOpen" aria-label="앨범에서 사진 선택"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m4 17 5-5 3 3 3-3 5 5"/></svg></button><button type="button" class="ootd-shutter" data-act="obCameraCapture" aria-label="코디 촬영하고 계속하기"><span></span></button><span></span></div>${d.demoGallery ? demoGallery() : ''}</div></div>`;
     if (key === 'looks') return `<div class="onb"><div class="step bk-step">${bookHtml()}</div></div>`;
+    const importButton = key === 'closet' && d.shops?.length && !d.historyImported ? `<button type="button" class="ob-import-standalone" data-act="obImportHistory">선택한 쇼핑몰 결제 내역 불러오기</button>` : '';
     return `<div class="onb"><div class="ob-folder" id="ob-folder">
-      <div class="ob-card"><p class="ob-tags" id="ob-tags">${obTags(key)}</p><p class="ob-sub" id="ob-sub"><b>${OBQ[key][0]}</b><span>${OBQ[key][1]}</span></p><div class="ob-opts" id="ob-opts">${obInner(key)}</div></div></div></div>`;
+      <div class="ob-card"><p class="ob-tags" id="ob-tags">${obTags(key)}</p><p class="ob-sub" id="ob-sub"><b>${OBQ[key][0]}</b><span>${OBQ[key][1]}</span></p><div class="ob-opts" id="ob-opts">${obInner(key)}</div></div></div>${importButton}</div>`;
   }
   function onboardingBar() {
     const s = state.step;
     if (s === ONB.length) return '';
+    if (ONB[s] === 'photos' && !state.draft?.ootdCameraOpen) return `<div class="row2"><button type="button" class="btn secondary" data-act="stepBack">이전</button><button type="button" class="btn primary" data-act="obCameraOpen">등록하기</button></div>`;
     const last = s === ONB.length - 1;
     return `<div class="row2">${s > 0 ? '<button type="button" class="btn secondary" data-act="stepBack">이전</button>' : ''}<button type="button" class="btn primary" data-act="stepNext">${last ? (state.editing ? '저장하기' : '시작하기') : '다음'}</button></div>`;
   }
@@ -550,6 +558,7 @@
         <button type="button" class="globe-btn" data-act="globeOpen" aria-label="룩 지구본 열기"><canvas class="gb-c" width="150" height="150"></canvas></button>
           <p class="uhint" id="uhint">끌어서 둘러봐요</p>
         <div class="desk-title" id="desk-title" data-core="${deskCore().id}" aria-hidden="true"><small>Today is</small><b><span class="t">${EN_NAME[deskCore().id]}</span><i class="h h1"></i><i class="h h2"></i><i class="h h3"></i><i class="h h4"></i><svg class="cur" viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.8L9 19z"/></svg></b><span class="sub">(${deskCore().desc})</span><em>${deskDate()}</em><p class="wx" id="wx">${esc(WX_TEXT)}</p></div>
+        <button type="button" class="home-compose" data-act="ootdOpen" aria-label="내 코디 등록">${svg('plus')}</button>
         <div class="geo-chips">${uniChipsHtml(false, false)}</div>
         <div class="home-dock"><button type="button" class="sheet-fab" data-act="moodOpen" aria-label="무드 목록 열기">무드 목록</button>${searchFab()}</div>
         <section class="mapsheet" aria-label="무드 목록"><button type="button" class="grip" data-act="moodList" aria-label="무드 목록 닫기"></button><header><h3>지금 뜨는 무드 <small>${cores.length}</small></h3></header><div class="gcards" id="gcards">${cores.slice().sort((x, y) => (follows.has(y.id) ? 1 : 0) - (follows.has(x.id) ? 1 : 0)).map(geoCard).join('')}</div></section></div>`;
@@ -571,7 +580,7 @@
       ${nowPlayingHtml(songOf((cores.find(c => c.members.includes(p.id)) || cores[0]).id))}
       <button type="button" class="btn primary block" style="margin:4px 0 6px" data-act="mixCloset" data-person="${p.id}">${svg('shuffle')}<span>이 옷장으로 코디해 보기</span></button>
       <div class="section"><h3>옷장</h3><span>${ids.length}</span></div>
-      <div class="mason">${ids.map(id => { const it = W.item(id); return `<button type="button" class="mi" data-act="product" data-id="${id}"><span class="photo">${visual(it)}</span><b>${esc(it.name)}</b><small>${owned(it) ? '내 옷' : won(it.price)}</small></button>`; }).join('')}</div>
+      <div class="mason">${ids.map(id => { const it = W.item(id); return `<button type="button" class="mi" data-act="product" data-id="${id}"><span class="photo">${visual(it)}</span><b>${esc(it.name)}</b><small>${owned(it) ? '' : won(it.price)}</small></button>`; }).join('')}</div>
       <div class="section"><h3>OOTD</h3><span>${W.outfits(p.id).length}</span></div>
       <div class="look-grid">${W.outfits(p.id).map((o, i) => `<button type="button" class="lk" data-act="openLook" data-look="${o.id}" data-person="${p.id}" data-i="${i}"><span class="photo" style="aspect-ratio:${clamp(lookMeta[o.id].aspect, .62, 1)}">${lookImgHtml(o, state.explore.core)}</span><b>${esc(o.name)}</b></button>`).join('')}</div></div>`;
   }
@@ -604,7 +613,7 @@
     const altList = [orig, ...alternativesFor(orig, 3)];
     return `<article class="pc ${got ? 'got' : ''} ${it.sold ? 'sold' : ''}" data-slot="${slot}" data-id="${it.id}">
       <span class="photo">${visual(it)}</span>
-      <strong>${esc(it.name)}</strong><span class="price">${owned(it) ? '내 옷장에 있어요' : it.sold ? '품절 · 비슷한 옷을 골라 봐요' : won(it.price)}${lv.over[slot] ? ' · 바꿔 본 옷' : ''}</span>
+      <strong>${esc(it.name)}</strong><span class="price">${owned(it) ? '' : it.sold ? '품절 · 비슷한 옷을 골라 봐요' : won(it.price)}${lv.over[slot] ? ' · 바꿔 본 옷' : ''}</span>
       ${w ? `<span class="whisper">${esc(w)}</span>` : (better ? `<span class="whisper">${esc(profile.personalColor || '내 정보')}에 더 잘 받는 비슷한 옷이 있어요</span>` : '')}
       <div class="acts"><button type="button" class="btn ${got ? 'secondary' : 'primary'}" data-act="catch" data-slot="${slot}">${got ? '담았어요 ✓' : svg('plus') + '담기'}</button>
         <button type="button" class="btn secondary alt" data-act="altPiece" data-slot="${slot}" aria-label="비슷한 다른 옷 보기" ${altList.length > 1 ? '' : 'disabled'}>${svg('swap')}</button></div></article>`;
@@ -634,6 +643,57 @@
   }
   function openPlan() { autoPlan(); tab('bench'); setTimeout(() => openSheet('check'), RM ? 0 : 320); }
   function mountLook() {
+    const look = viewEl.querySelector('.lookp');
+    if (look) {
+      let swipe = null, moving = false, preview = null;
+      const photo = look.querySelector('.lk-photo');
+      const clearPreview = () => { preview?.remove(); preview = null; photo.style.transform = ''; };
+      look.addEventListener('pointerdown', e => {
+        if (moving || e.target.closest('button, a')) return;
+        swipe = {x: e.clientX, y: e.clientY, active: false};
+      });
+      look.addEventListener('pointermove', e => {
+        if (!swipe) return;
+        const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+        if (!swipe.active && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.4) { swipe.active = true; look.setPointerCapture(e.pointerId); }
+        if (swipe.active) {
+          const next = state.lookView.index + (dx < 0 ? 1 : -1), all = W.outfits(state.lookView.personId);
+          if (next < 0 || next >= all.length) { clearPreview(); photo.style.transform = `translateX(${dx * .18}px)`; return; }
+          if (!preview || Number(preview.dataset.index) !== next) {
+            clearPreview(); preview = document.createElement('div'); preview.className = 'lk-photo lk-photo-preview'; preview.dataset.index = next;
+            preview.innerHTML = lookImgHtml(all[next], state.lookView.core); photo.after(preview);
+          }
+          const width = look.clientWidth, offset = Math.max(-width, Math.min(width, dx));
+          photo.style.transform = `translateX(${offset}px)`;
+          preview.style.transform = `translateX(${offset + (dx < 0 ? width : -width)}px)`;
+        }
+      });
+      const end = async e => {
+        if (!swipe) return;
+        const dx = e.clientX - swipe.x, active = swipe.active; swipe = null;
+        if (!active) return;
+        const next = state.lookView.index + (dx < 0 ? 1 : -1), all = W.outfits(state.lookView.personId);
+        if (Math.abs(dx) < 60 || next < 0 || next >= all.length) {
+          photo.style.transition = 'transform .25s ease-out'; photo.style.transform = '';
+          if (preview) { preview.style.transition = 'transform .25s ease-out'; preview.style.transform = `translateX(${dx < 0 ? 100 : -100}%)`; }
+          setTimeout(() => { clearPreview(); photo.style.transition = ''; }, 260); return;
+        }
+        const direction = dx < 0 ? 1 : -1;
+        moving = true;
+        if (!RM && preview) await Promise.all([
+          anim(photo, [{transform: photo.style.transform}, {transform: `translateX(${-direction * 100}%)`}], {duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards'}),
+          anim(preview, [{transform: preview.style.transform}, {transform: 'translateX(0)'}], {duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards'})
+        ]);
+        state.lookView.index = next; state.lookView.over = {};
+        const temp = document.createElement('div'); temp.innerHTML = viewLook();
+        photo.innerHTML = temp.querySelector('.lk-photo').innerHTML;
+        for (const selector of ['.lk-items', '.lk-dots', '.lk-cap']) look.querySelector(selector).innerHTML = temp.querySelector(selector).innerHTML;
+        photo.getAnimations().forEach(animation => animation.cancel()); clearPreview(); moving = false;
+      };
+      look.addEventListener('pointerup', end);
+      look.addEventListener('pointercancel', () => { swipe = null; clearPreview(); });
+      return;
+    }
     const scene = $('scene'); if (!scene) return;
     scene.addEventListener('pointermove', e => {
       if (RM) return;
@@ -748,7 +808,7 @@
   /* 칸 이름표: 색상종류_가격(만원), 예: charcoaldenim_6.7 */
   const EN_COLOR = {블랙: 'black', 화이트: 'white', 아이보리: 'ivory', 차콜: 'charcoal', 블루: 'blue', 네이비: 'navy', 브라운: 'brown', 그레이: 'gray', 베이지: 'beige', 크림: 'cream'};
   const EN_KIND = {니트: 'knit', 데님: 'denim', 슬랙스: 'slacks', 셔츠: 'shirt', 재킷: 'blazer', 후디: 'hoodie', 스커트: 'skirt', 로퍼: 'loafers', 부츠: 'boots', 스니커즈: 'sneakers', 플랫: 'flats', 숄더백: 'shoulderbag', 토트백: 'tote', 크로스백: 'crossbody'};
-  const fileName = (it, mine) => `${EN_COLOR[it.color] || ''}${EN_KIND[it.kind] || it.slot}_${mine ? 'my' : it.sold ? 'soldout' : ((offersOf(it)[0] || it).price / 10000).toFixed(1).replace(/\.0$/, '')}`;
+  const fileName = (it, mine) => `${EN_COLOR[it.color] || ''}${EN_KIND[it.kind] || it.slot}${mine ? '' : '_' + (it.sold ? 'soldout' : ((offersOf(it)[0] || it).price / 10000).toFixed(1).replace(/\.0$/, ''))}`;
   const CLOSET_KEY = 'otgalpi.v3.closetName', closetName = () => store.raw(CLOSET_KEY) || '소현의 옷장';
   const AV_USER = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.500" r="3.800" fill="none" stroke="currentColor" stroke-width="1.900"/><path d="M4.500 20c.9-3.600 3.800-5.500 7.500-5.500s6.600 1.900 7.500 5.500" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"/></svg>';
   const dotIcon = (rows, cls = '', uniform = false) => { const w = rows[0].length, h = rows.length, g = 2.4, dots = []; rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== 'X' && ch !== 'o') return; const rad = uniform ? 1.02 : 1.05 - 0.55 * (x / (w - 1)); dots.push(`<circle cx="${(x * g + 1.4).toFixed(1)}" cy="${(y * g + 1.4).toFixed(1)}" r="${rad.toFixed(2)}"${ch === 'o' ? ' opacity=".38"' : ''}/>`); })); return `<svg class="dot-ic ${cls}" viewBox="0 0 ${(w * g).toFixed(1)} ${(h * g).toFixed(1)}" aria-hidden="true" fill="currentColor">${dots.join('')}</svg>`; };
@@ -795,7 +855,7 @@
       : `<div class="wn-fab" id="wn-dock"><button type="button" class="wn-round" data-act="go" data-view="archive" aria-label="지난 기록"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 12a8.500 8.500 0 1 0 2.600-6.100M3.500 4.500v4h4M12 7.500V12l3 2" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
     const chips = ['살', '코디'].length && EMOJI.some(([em]) => cnt[em]) ? `<div class="fx-chips" role="group" aria-label="내 폴더">${EMOJI.filter(([em]) => cnt[em]).map(([em]) => `<button type="button" class="fx-c${fSel === em ? ' on' : ''}" data-act="wFolder" data-v="${fSel === em ? '' : em}" data-em="${em}" aria-pressed="${fSel === em}"><b>${folderGlyph(em)}</b><span class="fx-cn">${fname(em)}</span><small>${cnt[em]}</small></button>`).join('')}${cnt['—'] ? `<button type="button" class="fx-c${fSel === '—' ? ' on' : ''}" data-act="wFolder" data-v="${fSel === '—' ? '' : '—'}"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3v3.500c0 1.600 1 2.700 2.400 3.600L12 11l1.600-.9C15 9.200 16 8.100 16 6.500V3M8 21v-3.500c0-1.600 1-2.700 2.400-3.600L12 13l1.600.9C15 14.800 16 15.900 16 17.500V21" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>미분류</span><small>${cnt['—']}</small></button>` : ''}</div>` : '';
     const fold = (v, label, n) => `<button type="button" class="fx-f${wv === v ? ' on' : ''}" data-act="wView" data-v="${v}" aria-pressed="${wv === v}"><svg viewBox="0 0 64 52" aria-hidden="true"><defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fc4f5"/><stop offset="1" stop-color="#6a9fe6"/></linearGradient></defs><path d="M4 9a5 5 0 0 1 5-5h14l6 6h26a5 5 0 0 1 5 5v28a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="#86b2ee"/><path d="M4 18a5 5 0 0 1 5-5h46a5 5 0 0 1 5 5v22a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="url(#fg)"/></svg><span>${label}</span><small>${n}</small></button>`;
-    return `<section class="wardrobe ph" aria-label="옷장">${(() => { const last = ootdList()[0], nWish = wishAll.length, nm = 128 + (hash(closetName()) % 200); return `<header class="uhead wm-head">${avatarBtn(closetAvatar() ? `<img src="${closetAvatar()}" alt="">` : last ? `<img src="${last.img}" alt="">` : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.500" r="3.800" fill="none" stroke="currentColor" stroke-width="1.900"/><path d="M4.500 20c.9-3.600 3.800-5.500 7.500-5.500s6.600 1.900 7.500 5.500" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"/></svg>')}<div><h1><button type="button" class="wm-name" data-act="nameEdit" aria-label="옷장 이름 바꾸기"><span>${esc(closetName())}</span></button></h1><p class="pf-st"><b>${nm}</b>팔로워<b>${nWish}</b>찜<b>${W.savedOutfits().length}</b>코디</p><button type="button" class="wm-edit" data-act="editProfile">내 정보 수정</button></div><button type="button" class="wm-share wm-pick${sel ? ' on' : ''}" data-act="wSelect" aria-label="${sel ? '코디하기 취소' : '코디하기'}" aria-pressed="${sel ? 'true' : 'false'}">${sel ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500a2 2 0 1 0-2-2M12 6.500v2L3.500 15a1.500 1.500 0 0 0 .9 2.700h15.200a1.500 1.500 0 0 0 .9-2.700L12 8.500" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg>'}<small>${sel ? '취소' : '코디하기'}</small></button></header>`; })()}<div class="fx-win">
+    return `<section class="wardrobe ph" aria-label="옷장">${(() => { const last = ootdList()[0], nWish = wishAll.length, nm = 128 + (hash(closetName()) % 200); return `<header class="uhead wm-head"><button type="button" class="wardrobe-compose" data-act="ootdOpen" aria-label="내 코디 등록">${svg('plus')}</button>${avatarBtn(closetAvatar() ? `<img src="${closetAvatar()}" alt="">` : last ? `<img src="${last.img}" alt="">` : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.500" r="3.800" fill="none" stroke="currentColor" stroke-width="1.900"/><path d="M4.500 20c.9-3.600 3.800-5.500 7.500-5.500s6.600 1.900 7.500 5.500" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"/></svg>')}<div><h1><button type="button" class="wm-name" data-act="nameEdit" aria-label="옷장 이름 바꾸기"><span>${esc(closetName())}</span></button></h1><p class="pf-st"><b>${nm}</b>팔로워<b>${nWish}</b>찜<b>${W.savedOutfits().length}</b>코디</p><button type="button" class="wm-edit" data-act="editProfile">내 정보 수정</button></div><button type="button" class="wm-share wm-pick${sel ? ' on' : ''}" data-act="wSelect" aria-label="${sel ? '코디하기 취소' : '코디하기'}" aria-pressed="${sel ? 'true' : 'false'}">${sel ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500a2 2 0 1 0-2-2M12 6.500v2L3.500 15a1.500 1.500 0 0 0 .9 2.700h15.200a1.500 1.500 0 0 0 .9-2.700L12 8.500" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg>'}<small>${sel ? '취소' : '코디하기'}</small></button></header>`; })()}<div class="fx-win">
       <div class="fx-body"><aside class="fx-side">${fold('all', '전체', mine.length + wish.length)}${fold('mine', '내 옷', mine.length)}${fold('wish', '찜', wish.length)}${fold('fits', '코디', W.savedOutfits().length)}</aside>
       <div class="fx-main">${(() => { const n = sel || wv === 'fits' || !wishAll.length || state.tidyHidden ? 0 : tidyPlan().why.size; if (!n) return ''; const seen = state.tidyShown ? ' seen' : ''; state.tidyShown = true; return `<button type="button" class="fx-tidy${seen}" data-act="tidyOpen" aria-label="찜 정리 제안 ${n}개 보기, 먼털이 등장">${dotIcon(DOT_DUSTER, 'duster', true)}<span class="bub">먼털이 등장...!</span></button><button type="button" class="fx-tidy-x" data-act="tidyHide" aria-label="먼털이 잠깐 치우기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/></svg></button>`; })()}${chips}${wv === 'fits' ? `<div class="fx-grid fo-grid" id="ph-grid" data-cols="2" style="--c:2">${(() => { const os = W.savedOutfits(); return os.length ? os.map((o, i) => { const its2 = W.slots.map(sl => W.item(o.slots[sl.id])).filter(Boolean), buy = its2.filter(x => !owned(x) && !x.sold).reduce((t, x) => t + ((offersOf(x)[0] || x).price), 0); return `<button type="button" class="fo" data-act="fitOpen" data-i="${i}" aria-label="${esc(o.name)} 열기"><span class="fo-ph">${its2.slice(0, 4).map(x => `<span>${cutImg(x)}</span>`).join('')}</span><span class="fo-n"><b>${esc(o.name)}</b><small>${buy ? won(buy) : '전부 내 옷'}</small></span></button>`; }).join('') : '<p class="wempty">저장한 코디가 없어요</p>'; })()}</div>` : `<div class="fx-grid${sel ? ' selecting' : ''}" id="ph-grid" data-cols="${cols}" style="--c:${cols}">${list.length ? list.map(cell).join('') : '<p class="wempty">보여 줄 옷이 없어요</p>'}</div>`}</div></div>
       <div class="fx-foot">${wv === 'fits' ? `${W.savedOutfits().length}개 코디` : `${list.length}개 항목${wv === 'wish' ? '' : `, 찜 ${wish.length}`}`}</div></div>${dock}</section>`;
@@ -808,6 +868,33 @@
   }
   /* 내가 올린 OOTD (사진은 작게 줄여 브라우저에 저장) */
   const OOTD_KEY = 'otgalpi.v3.ootds', ootdList = () => { const v = store.get(OOTD_KEY); return Array.isArray(v) ? v : []; };
+  const previewOotd = () => { const now = new Date(); return {id: 'preview-ootd', img: 'assets/daily/clean.jpg', items: [], y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate()}; };
+  const diaryOotd = id => ootdList().find(o => o.id === id) || (id === 'preview-ootd' ? previewOotd() : null);
+  function diaryAdvice(o) {
+    const items = (o.items || []).map(id => W.item(id)).filter(Boolean), names = items.map(i => i.kind || i.name);
+    if (!items.length) return '사진 속 룩의 균형이 좋아요. 다음에 입을 때도 이 분위기를 참고해 봐요.';
+    const top = items.find(i => i.slot === 'top'), bottom = items.find(i => i.slot === 'bottom');
+    if (top?.kind === '재킷' && bottom?.kind === '데님') return '어두운 재킷에 와이드 데님을 더해 편안하게 입었어요. 가방과 신발도 톤을 맞춰 봐요.';
+    if (top?.kind === '티셔츠' && bottom?.kind === '데님') return '흰 티와 데님의 담백한 조합이에요. 밝은 스니커즈로 가볍게 이어가 봐요.';
+    const hasBag = items.some(i => i.slot === 'bag'), hasShoes = items.some(i => i.slot === 'shoes');
+    if (!hasBag) return `${names.slice(0, 2).join('과 ')} 조합이 깔끔해요. 작은 가방 하나를 더하면 룩의 중심이 잡혀요.`;
+    if (!hasShoes) return `${names.slice(0, 2).join('과 ')}의 톤이 잘 이어져요. 신발은 밝은 톤으로 가볍게 마무리해 봐요.`;
+    return `${names.slice(0, 2).join('과 ')}의 결이 잘 맞아요. 포인트는 하나만 남기면 더 또렷해 보여요.`;
+  }
+  function diaryPicks(o) {
+    const chosen = new Set(o.items || []), slots = new Set((o.items || []).map(id => W.item(id)?.slot).filter(Boolean));
+    const wanted = W.slots.map(s => s.id).filter(s => !slots.has(s));
+    const pool = [...W.owned().map(id => W.item(id)), ...W.catalog].filter(i => i && !chosen.has(i.id) && !i.sold);
+    const top = (o.items || []).map(id => W.item(id)).find(i => i?.slot === 'top');
+    const preferred = top?.kind === '재킷' ? {shoes:'loafers',bag:'crossbody-2'} : top?.kind === '티셔츠' ? {shoes:'sneakers-2',bag:'tote-3'} : {};
+    return wanted.map(slot => pool.find(i => i.id === preferred[slot]) || pool.find(i => i.slot === slot)).filter(Boolean).slice(0, 2);
+  }
+  function diaryStickerNote(o) {
+    const picks = diaryPicks(o), names = picks.map(it => it.kind || it.name);
+    if (names.length > 1) return `${names[0]} + ${names[1]}\n같이 매치해 봐요`;
+    if (names.length) return `${names[0]}${jong(names[0]) ? '을' : '를'} 더하면\n잘 어울려요`;
+    return '';
+  }
   function wardrobeHome(items) {
     const wish = state.look.map(e => ({e, it: W.item(e.id)})).filter(x => x.it && !owned(x.it)).sort((x, y) => (y.e.savedAt || 0) - (x.e.savedAt || 0)).slice(0, 8), pool = wish.length ? wish : items.slice(0, 6).map(it => ({e: null, it}));
     const nWish = state.look.filter(e => { const it = W.item(e.id); return it && !owned(it); }).length, nFits = W.savedOutfits().length, g = profile.gender === 'm' ? 'm' : 'f', last = ootdList()[0];
@@ -821,7 +908,7 @@
         <span class="wm-ic"><button type="button" data-act="lkShare" aria-label="공유">${IC.share}</button><button type="button" data-act="editProfile" aria-label="내 정보">${IC.user}</button></span></header>
       <div class="pcseg wm-seg"><button type="button" data-act="wOpen" data-v="all">${IC.all}전체</button><button type="button" data-act="wOpen" data-v="wish">${IC.mark}찜</button><button type="button" data-act="wOpen" data-v="fits">${IC.hang}코디</button><button type="button" data-act="go" data-view="archive">${IC.clock}기록</button></div>
       <div class="section"><h3>옷장</h3><span>${items.length}</span></div>
-      <div class="mason">${items.map(it => `<button type="button" class="mi" data-act="product" data-id="${it.id}"><span class="photo">${visual(it)}</span><b>${esc(it.name)}</b><small>내 옷</small></button>`).join('')}</div>
+      <div class="mason">${items.map(it => `<button type="button" class="mi" data-act="product" data-id="${it.id}"><span class="photo">${visual(it)}</span><b>${esc(it.name)}</b></button>`).join('')}</div>
       <div class="section"><h3>OOTD</h3><span>${mine.length}</span></div>
       ${mine.length ? `<div class="look-grid">${mine.map(o => `<button type="button" class="lk" data-act="go" data-view="archive" aria-label="내 OOTD"><span class="photo"><img src="${o.img}" alt="" draggable="false"></span></button>`).join('')}</div>` : `<p class="wm-empty">아직 올린 OOTD가 없어요. 오른쪽 아래 +로 올려 봐요.</p>`}
       <button type="button" class="wm-fab" data-act="ootdOpen" aria-label="OOTD 올리기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></section>`;
@@ -832,6 +919,14 @@
     const want = {top: ['bottom', 'shoes'], bottom: ['top', 'shoes'], shoes: ['top', 'bottom'], bag: ['top', 'bottom']}[it.slot] || ['top', 'bottom'];
     const mine = W.owned().map(id => W.item(id)).filter(Boolean);
     return want.map(sl => mine.filter(m => m.slot === sl).map(m => ({m, v: (NEUTRAL.includes(m.color) ? 2 : 0) + (m.color === it.color ? 1 : 0) + (toneFit(m) === true ? 1 : 0)})).sort((x, y) => y.v - x.v)[0]?.m).filter(Boolean);
+  }
+  function detailPairFor(it) {
+    const preferred = it.slot === 'bottom' ? ['top', 'bag'] : null;
+    if (!preferred) return pairFor(it);
+    const mine = W.owned().map(id => W.item(id)).filter(Boolean);
+    return preferred.map(slot => mine.filter(m => m.slot === slot).sort((a, b) =>
+      Number(b.style === it.style) - Number(a.style === it.style) || Number(NEUTRAL.includes(b.color)) - Number(NEUTRAL.includes(a.color))
+    )[0]).filter(Boolean);
   }
   /* 살까 말까 계산: 옷마다 결론 종류(kind)와 이유 칩 */
   function holdRows() {
@@ -971,7 +1066,7 @@
   function mountGlobe() {
     closeGlobe(); const {nodes, edges} = globeData(), byId = new Map(nodes.map(n => [n.id, n]));
     const el = document.createElement('div'); el.id = 'globe'; el.className = 'globe';
-    el.innerHTML = `<button type="button" class="gl-x" data-act="globeClose" aria-label="지구본 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg></button><button type="button" class="gl-h" data-act="globeHist" aria-label="지난 기록"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 12a8.500 8.500 0 1 0 2.600-6.100M3.500 4.500v4h4M12 7.500V12l3 2" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg></button><p class="gl-t">룩 지도</p>
+    el.innerHTML = `<button type="button" class="gl-x" data-act="globeClose" aria-label="지구본 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg></button><button type="button" class="gl-h" data-act="globeHist" aria-label="지난 기록"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 12a8.500 8.500 0 1 0 2.600-6.100M3.500 4.500v4h4M12 7.500V12l3 2" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg></button><p class="gl-t">Maps</p>
       <div class="gl-stage" id="gl-stage"><i class="gl-ball" id="gl-ball"></i><svg class="gl-lines" id="gl-lines">${edges.map(([a, b]) => `<line data-a="${a}" data-b="${b}"/>`).join('')}</svg>${nodes.map(n => n.k === 'core' ? `<button type="button" class="gn core" data-id="${n.id}"><span>${esc(n.label)}</span></button>` : `<button type="button" class="gn look" data-id="${n.id}" aria-label="${esc(n.label)}"><span class="gi">${n.k === 'look' ? `<img src="${n.src}" alt="" draggable="false">` : sceneImg(n.o.id)}</span></button>`).join('')}</div>
       <div class="gl-card" id="gl-card" hidden></div><p class="gl-hint" id="gl-hint">끌어서 굴리고, 눌러서 연결된 룩으로 건너가요</p>`;
     appEl.appendChild(el);
@@ -1141,7 +1236,7 @@
     const its = Object.values(l.slots || {}).filter(id => id && W.item(id)).map(id => W.item(id)).slice(0, 4);
     if (!its.length) return '';
     const origin = people[l.personId], mine = its.filter(owned).length;
-    const th = its.map(it => `<span class="lcth ${owned(it) ? 'mine' : ''}">${visual(it)}${owned(it) ? '<em>내 옷</em>' : ''}</span>`).join('');
+    const th = its.map(it => `<span class="lcth ${owned(it) ? 'mine' : ''}">${visual(it)}</span>`).join('');
     return `<button type="button" class="lcard" data-act="openLookRec" data-id="${l.id}" aria-label="${esc(l.name || '내 OOTD')} 열기"><span class="lc-t"><b>${esc(l.name || '내 OOTD')}</b><small>${origin ? esc(origin.label) + '의 OOTD' : '내가 만든 조합'}${mine ? ` · ${mine}벌은 내 옷` : ''}</small></span>
       <span class="lc-row">${th}</span></button>`;
   }
@@ -1268,7 +1363,7 @@
   const MONTH_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const HIST_SEED = [['2026-11', 'clean'], ['2026-10', 'senior'], ['2026-09', 'office'], ['2026-08', 'vintage'], ['2026-07', 'clean'], ['2026-06', 'minimal'], ['2026-05', 'office'], ['2026-04', 'minimal'], ['2026-03', 'senior'], ['2026-02', 'vintage'], ['2026-01', 'clean'], ['2025-12', 'senior'], ['2025-11', 'office'], ['2025-10', 'clean'], ['2025-09', 'minimal'], ['2025-08', 'vintage'], ['2025-07', 'senior'], ['2025-06', 'clean'], ['2025-05', 'office'], ['2025-04', 'minimal'], ['2025-03', 'vintage'], ['2025-02', 'clean'], ['2025-01', 'senior']];
   const HIST_IMG = {clean: ['clean', 'm-clean'], senior: ['f-senior', 'm-senior'], office: ['office', 'm-office'], minimal: ['minimal', 'm-minimal'], vintage: ['vintage', 'm-vintage']};
-  const histYears = () => [...new Set(HIST_SEED.map(([k]) => Number(k.slice(0, 4))))];
+  const histYears = () => [...new Set([...HIST_SEED.map(([k]) => Number(k.slice(0, 4))), ...ootdList().map(o => o.y)])].sort((a, b) => b - a);
   const histYear = () => state.histYear || histYears()[0];
   const histYearMonths = () => histMonths().filter(m => m.y === histYear());
   function histMonths() {
@@ -1307,13 +1402,63 @@
   function calPhotos(y, m) {
     const map = {}, hm = histMonths().find(x => x.y === y && x.m === m), days = new Date(y, m, 0).getDate(), now = new Date();
     (hm ? hm.looks : []).forEach(l => { map[l.day] = {img: l.img, core: l.core}; });
-    ootdList().forEach(o => { if (o.y === y && o.m === m) map[o.d] = {img: o.img, core: o.core || 'clean'}; });
+    ootdList().forEach(o => { if (o.y === y && o.m === m) map[o.d] = {img: o.img, core: o.core || 'clean', ootd: o}; });
+    if (state.previewDaily) { const o = previewOotd(); if (o.y === y && o.m === m) map[o.d] = {img: o.img, core: 'clean', ootd: o}; }
     for (let d = 1; d <= days; d++) {
       if (map[d]) continue;       const h = hash(`${y}-${m}-${d}`); if (h % 100 < 22) { const p = DAILY_POOL[h % DAILY_POOL.length]; map[d] = {img: `assets/daily/${p.n}.jpg`, core: p.core}; }
     }
     return map;
   }
-  function calState() { if (!state.cal2) { const [y, m] = HIST_SEED[0][0].split('-').map(Number); state.cal2 = {y, m, d: Number(Object.keys(calPhotos(y, m)).sort((a, b) => b - a)[0] || 1), mode: 'month'}; } return state.cal2; }
+  function calState() { if (!state.cal2) { const newest = ootdList()[0], [y, m] = newest ? [newest.y, newest.m] : HIST_SEED[0][0].split('-').map(Number); state.cal2 = {y, m, d: newest?.d || Number(Object.keys(calPhotos(y, m)).sort((a, b) => b - a)[0] || 1), mode: 'month'}; } return state.cal2; }
+  /* 월간의 사진이 주간 기록에 이어지는 기존 전환 모션 */
+  const archiveMotion = {duration: 440, easing: 'cubic-bezier(.22,.8,.22,1)'};
+  function renderCalendarMode(previousMode, fromToggle) {
+    const {y, m, d, mode} = calState();
+    const day = `[data-y="${y}"][data-m="${m}"][data-d="${d}"]`, monthDay = `.cal2-grid ${day}`, weekDay = `.wk-strip ${day}`;
+    const enteringWeek = mode === 'week', changingMode = previousMode !== mode;
+    const source = viewEl.querySelector(enteringWeek ? `${monthDay} img` : '.wk-ph img');
+    const start = changingMode && !RM && source?.naturalWidth ? source.getBoundingClientRect() : null;
+    const oldWeekCard = !changingMode && enteringWeek && !RM ? viewEl.querySelector('.wk-ev, .wk-none') : null;
+    let oldWeekGhost = null;
+    if (oldWeekCard) {
+      const rect = oldWeekCard.getBoundingClientRect(); oldWeekGhost = oldWeekCard.cloneNode(true);
+      oldWeekGhost.classList.add('archive-week-flight'); oldWeekGhost.setAttribute('aria-hidden','true');
+      Object.assign(oldWeekGhost.style,{left:`${rect.left}px`,top:`${rect.top}px`,width:`${rect.width}px`,height:`${rect.height}px`});
+      document.body.appendChild(oldWeekGhost);
+    }
+    const calendar = enteringWeek && changingMode && !RM ? viewEl.querySelector('.cal2-paper') : null;
+    const selectedCell = calendar && viewEl.querySelector(monthDay);
+    if (calendar && selectedCell) {
+      const bounds = calendar.getBoundingClientRect(), cell = selectedCell.getBoundingClientRect(), ghost = calendar.cloneNode(true);
+      ghost.classList.add('archive-calendar-flight'); ghost.setAttribute('aria-hidden', 'true');
+      Object.assign(ghost.style, {left:`${bounds.left}px`,top:`${bounds.top}px`,width:`${bounds.width}px`,height:`${bounds.height}px`,transformOrigin:`${cell.left+cell.width/2-bounds.left}px ${cell.top+cell.height/2-bounds.top}px`});
+      document.body.appendChild(ghost);
+      const zoom = ghost.animate([{transform:'scale(1)',opacity:1},{transform:'scale(1.12)',opacity:1,offset:.16},{transform:'scale(3.1)',opacity:0}],{duration:440,easing:'cubic-bezier(.4,0,.7,1)'});
+      zoom.finished.then(()=>ghost.remove(),()=>ghost.remove());
+    }
+    render({keepScroll: false});
+    const activeDay = viewEl.querySelector(enteringWeek ? weekDay : monthDay);
+    (fromToggle ? viewEl.querySelector('.cal2-mode') : activeDay)?.focus({preventScroll: true});
+    if (!changingMode || RM) {
+      if (oldWeekGhost) {
+        const incoming = viewEl.querySelector('.wk-ev, .wk-none');
+        const leave = oldWeekGhost.animate([{opacity:1,transform:'translateY(0) scale(1)'},{opacity:0,transform:'translateY(-8px) scale(.99)'}],{duration:200,easing:'ease-in'});
+        leave.finished.then(()=>oldWeekGhost.remove(),()=>oldWeekGhost.remove());
+        anim(incoming,[{opacity:0,transform:'translateY(10px) scale(.99)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:300,easing:'cubic-bezier(.22,.8,.22,1)',fill:'backwards'});
+      }
+      return;
+    }
+    anim(viewEl.querySelector(enteringWeek ? '.wk-strip' : '.cal2-paper'), [{opacity:.45},{opacity:1}], archiveMotion);
+    if (enteringWeek) anim(viewEl.querySelector('.wk-ev, .wk-none'), [{opacity:0,translate:'0 12px'},{opacity:1,translate:'0 0'}], {...archiveMotion,duration:300,delay:36,fill:'backwards'});
+    const target = viewEl.querySelector(enteringWeek ? '.wk-ph' : `${monthDay} img`);
+    if (!start?.width || !start.height || !target) return;
+    const end = target.getBoundingClientRect(); if (!end.width || !end.height) return;
+    const photo = document.createElement('img'); photo.className = 'archive-photo-motion'; photo.alt = ''; photo.setAttribute('aria-hidden','true'); photo.src = source.currentSrc || source.src;
+    Object.assign(photo.style, {left:`${end.left}px`,top:`${end.top}px`,width:`${end.width}px`,height:`${end.height}px`}); document.body.append(photo);
+    const radius = enteringWeek ? '23px' : '0px';
+    const flight = photo.animate([{transform:`translate(${start.left-end.left}px,${start.top-end.top}px) scale(${start.width/end.width},${start.height/end.height})`,borderRadius:enteringWeek?'0px':'23px'},{transform:'none',borderRadius:radius,offset:.86},{transform:'none',borderRadius:radius,opacity:0}], archiveMotion);
+    target.animate([{opacity:0},{opacity:0,offset:.8},{opacity:1}], archiveMotion); flight.finished.then(()=>photo.remove(),()=>photo.remove());
+  }
   function viewArchive() {
     const c = calState(), yearMenu = state.yearMenu ? `<button type="button" class="wn-scrim" data-act="yearMenu" aria-label="닫기"></button><div class="yr-menu" role="menu">${histYears().map(y => `<button type="button" role="menuitemradio" aria-checked="${y === c.y}" data-act="yearPick" data-v="${y}"><span>${y}</span>${y === c.y ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}</button>`).join('')}</div>` : '';
     const chev = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -1324,12 +1469,12 @@
         <div class="wk-top"><span class="wk-month">${MONTH_EN[base.getMonth()]}</span><span class="wk-nav"><button type="button" data-act="c2Week" data-d="-1" aria-label="이전 주">${chev(-1)}</button><button type="button" data-act="c2Week" data-d="1" aria-label="다음 주">${chev(1)}</button></span></div>
         <div class="wk-strip">${days.map(x => `<button type="button" class="wk-d${x.getDate() === c.d && x.getMonth() === c.m - 1 ? ' on' : ''}${isToday(x) ? ' today' : ''}" data-act="c2Day" data-y="${x.getFullYear()}" data-m="${x.getMonth() + 1}" data-d="${x.getDate()}"><small>${'SMTWTFS'[x.getDay()]}</small><b>${x.getDate()}</b>${phOf(x) ? '<i></i>' : ''}</button>`).join('')}</div>
         <div class="wk-body">${['9 AM', '12 PM', '3 PM', '6 PM'].map((t, i) => `<div class="wk-h" style="top:${i * 150}px"><em>${t}</em></div>`).join('')}
-          ${cur ? `<button type="button" class="wk-ev" data-act="histOpen" data-key="${base.getFullYear()}-${pad2(base.getMonth() + 1)}" style="--c:${['#e9ddf5', '#dbe9f6', '#f3e1d6', '#e0efe3', '#f2e6e6'][hash(String(cur.core)) % 5]}"><i class="bar"></i><div><h3>${esc(EN_NAME[cur.core] || cores.find(k => k.id === cur.core).name)}</h3><p>${base.getMonth() + 1}월 ${base.getDate()}일의 OOTD</p></div><span class="wk-ph"><img src="${cur.img}" alt="" draggable="false"></span><i class="wk-star">✦</i></button>` : '<p class="wk-none">이 날은 기록이 없어요</p>'}
+          ${cur ? (cur.ootd ? `<article class="wk-ev wk-ev-mine" data-page-style="${base.getDate() % 5}" style="--c:${['#f3e1d6', '#e7e1f1', '#e0eaf0', '#e5eee1', '#f2e7d3'][base.getDate() % 5]}"><div class="wk-mine-copy"><h3>${esc(cur.ootd.title || '나의 코디')}</h3><p>${base.getMonth() + 1}월 ${base.getDate()}일의 OOTD</p><div class="wk-advice"><span class="wk-duster" aria-hidden="true">${dotIcon(DOT_DUSTER, 'duster', true)}</span><small>먼털이의 코디 조언</small><p>${esc(diaryAdvice(cur.ootd))}</p></div></div><span class="wk-ph"><img src="${esc(cur.img)}" alt="등록한 오늘의 코디" draggable="false"></span><div class="wk-stickers" aria-label="추천 아이템">${diaryPicks(cur.ootd).map(it => `<button type="button" data-act="product" data-id="${esc(it.id)}" aria-label="${esc(it.name)} 상세 보기"><span>${cutImg(it)}</span><em>${esc(it.kind || it.name)}</em></button>`).join('')}${diaryStickerNote(cur.ootd) ? `<div class="wk-scribble"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M27 3C21 1 18 3 16 8c-2 5-5 6-11 5m0 0 4-4m-4 4 5 3"/></svg>${esc(diaryStickerNote(cur.ootd))}</div>` : ''}</div></article>` : `<button type="button" class="wk-ev" data-act="histOpen" data-key="${base.getFullYear()}-${pad2(base.getMonth() + 1)}" style="--c:${['#e9ddf5', '#dbe9f6', '#f3e1d6', '#e0efe3', '#f2e6e6'][hash(String(cur.core)) % 5]}"><i class="bar"></i><div><h3>${esc(EN_NAME[cur.core] || cores.find(k => k.id === cur.core).name)}</h3><p>${base.getMonth() + 1}월 ${base.getDate()}일의 OOTD</p></div><span class="wk-ph"><img src="${cur.img}" alt="" draggable="false"></span><i class="wk-star">✦</i></button>`) : '<p class="wk-none">이 날은 기록이 없어요</p>'}
         </div>
         <button type="button" class="cal2-mode" data-act="c2Mode">Monthly</button></div>`;
     }
     const photos = calPhotos(c.y, c.m), first = new Date(c.y, c.m - 1, 1).getDay(), dim = new Date(c.y, c.m, 0).getDate();
-    const cells = [...Array(first).fill('<span class="c2d blank" aria-hidden="true"></span>'), ...Array.from({length: dim}, (_, i) => { const d = i + 1, ph = photos[d]; return `<button type="button" class="c2d${ph ? ' has' : ''}" data-act="c2Day" data-y="${c.y}" data-m="${c.m}" data-d="${d}" aria-label="${c.m}월 ${d}일${ph ? ' 룩 있음' : ''}">${ph ? `<img src="${ph.img}" alt="" draggable="false">` : ''}<span>${d}</span></button>`; })];
+    const cells = [...Array(first).fill('<span class="c2d blank" aria-hidden="true"></span>'), ...Array.from({length: dim}, (_, i) => { const d = i + 1, ph = photos[d]; return `<button type="button" class="c2d${ph ? ' has' : ''}${ph?.ootd ? ' mine' : ''}" data-act="c2Day" data-y="${c.y}" data-m="${c.m}" data-d="${d}" aria-label="${c.m}월 ${d}일${ph?.ootd ? ' · 내 코디와 먼털이 조언' : ph ? ' 룩 있음' : ''}">${ph ? `<img src="${ph.img}" alt="" draggable="false">` : ''}${ph?.ootd ? '<i class="c2-advice" aria-hidden="true">✦</i><small>조언</small>' : ''}<span>${d}</span></button>`; })];
     while (cells.length % 7) cells.push('<span class="c2d blank" aria-hidden="true"></span>');
     return `<div class="page cal2">${yearMenu}
       <div class="cal2-paper"><i class="cal2-pin" aria-hidden="true"></i>
@@ -1411,7 +1556,7 @@
     const item = id && W.item(id) ? {...W.item(id), description: describe[id] || [W.item(id).color, W.item(id).style].filter(Boolean).join(' · ')} : null;
     if (type === 'product') {
       const mineIt = owned(item), entry = state.look.find(e => e.id === id), info = mineIt ? (factsByKind[item.kind] ? {material: factsByKind[item.kind][0], fit: factsByKind[item.kind][1], review: ''} : null) : infoOf(item);
-      const sims = alternativesFor(item, 8).filter(a => !owned(a) && (a.kind === item.kind || similarity(a, item) >= 3)).slice(0, 3), ootdWith = item.sold ? [] : Object.keys(people).flatMap(pid => W.outfits(pid).map((o, i) => ({o, pid, i})).filter(x => Object.values(x.o.slots).includes(item.id))).slice(0, 6), offers = mineIt || item.sold ? [] : offersOf(item), best = offers[0], pair = mineIt ? [] : pairFor(item);
+      const sims = alternativesFor(item, 8).filter(a => !owned(a) && (a.kind === item.kind || similarity(a, item) >= 3)).slice(0, 3), ootdWith = item.sold ? [] : Object.keys(people).flatMap(pid => W.outfits(pid).map((o, i) => ({o, pid, i})).filter(x => Object.values(x.o.slots).includes(item.id))).slice(0, 6), offers = mineIt || item.sold ? [] : offersOf(item), best = offers[0], pair = mineIt ? [] : detailPairFor(item);
       const restocked = (store.get('otgalpi.v3.restock') || []).includes(id), nm = m => (m.kind || m.name.replace(/^내 /, '')), wa2 = w => jong(w) ? '과' : '와';
       const ref = W.owned().map(x => W.item(x)).filter(Boolean).filter(m => m.id !== id).sort((x, y) => (y.kind === item.kind ? 2 : 0) + (y.slot === item.slot ? 1 : 0) - (x.kind === item.kind ? 2 : 0) - (x.slot === item.slot ? 1 : 0))[0], rk = ref && nm(ref);
       const mm = info && info.review.match(/(\d+)명 중 (\d+)명 “(.+)”/), size = item.slot === 'shoes' && info && /좁은/.test(info.fit) ? `내 ${rk || '신발'} 사이즈에서 반 사이즈 업이 편해요` : rk ? `내 ${rk} 사이즈 그대로 골라도 괜찮아요` : '평소 사이즈로 골라도 괜찮아요';
@@ -1445,7 +1590,31 @@
       const liked = isSaved(id), likeBtn = `<button type="button" class="pd2-like" aria-pressed="${liked}" aria-label="${liked ? '찜 빼기' : '찜하기'}" data-act="toggleLike" data-id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.200l-1.300-1.200C5.600 15.400 2.500 12.600 2.500 9.100 2.500 6.300 4.700 4 7.500 4c1.600 0 3.100.7 4.500 2.200C13.400 4.700 14.900 4 16.500 4c2.800 0 5 2.300 5 5.100 0 3.500-3.100 6.300-8.200 10.900z" fill="${liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"/></svg></button>`;
       const chips = [item.style, item.color, item.kind].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('');
       const trio = mineIt ? [] : [pair[0], item, pair[1]].filter(Boolean);
-      const photo = (m, i, n) => m.id === id ? `<div class="pd2-pt me"><span class="pd2-ph me">${cutImg(m)}</span><small>${esc(m.name)}</small><em>보는 중</em></div>` : `<button type="button" class="pd2-pt" data-act="product" data-id="${m.id}" aria-label="${esc(m.name)} 보기"><span class="pd2-ph">${cutImg(m)}</span><small>${esc(m.name)}</small><em>${owned(m) ? '내 옷' : won(m.price)}</em></button>`;
+      const photo = (m, i, n) => m.id === id ? `<div class="pd2-pt me"><span class="pd2-ph me">${cutImg(m)}</span><small>${esc(m.name)}</small><em>보는 중</em></div>` : `<button type="button" class="pd2-pt" data-act="product" data-id="${m.id}" aria-label="${esc(m.name)} 보기"><span class="pd2-ph">${cutImg(m)}</span><small>${esc(m.name)}</small><em>${owned(m) ? '' : won(m.price)}</em></button>`;
+      const colorNote = !pc ? '퍼스널 컬러를 알려주면 비교해 드려요.' : tf === true ? pc + ' 팔레트에 ' + item.color + ' 계열이 포함돼요.' : tf === false ? item.color + '은 ' + pc + ' 팔레트 밖의 색이에요.' : '이 색의 톤 정보가 부족해 비교하기 어려워요.';
+      const bodyTip = bodyNote(item);
+      const fitDetail = R?.fit || info?.fit;
+      const comparable = W.owned().map(x => W.item(x)).find(m => m && m.id !== id && m.kind === item.kind && Number.isFinite(m.lengthCm) && Number.isFinite(item.lengthCm));
+      const lengthDiff = comparable && item.lengthCm - comparable.lengthCm;
+      const lengthNote = comparable ? `내 ${comparable.name}(총장 ${comparable.lengthCm}cm)보다 ${Math.abs(lengthDiff)}cm ${lengthDiff < 0 ? '짧아요' : lengthDiff > 0 ? '길어요' : '차이 없어요'} (총장 ${item.lengthCm}cm).` : '';
+      const shapeNote = !profile.bodyShape ? '체형 정보를 알려주면 핏 포인트를 볼 수 있어요.' : profile.bodyShape + ' 기준 · ' + (bodyTip || (fitDetail ? `${fitDetail.replace(/ · /g, ', ')}이에요.` : '핏 정보가 부족해요.'));
+      const closetNote = lengthNote || (pair[0] ? '내 ' + nm(pair[0]) + wa2(nm(pair[0])) + ' 함께 입어볼 수 있어요.' : '함께 입을 옷을 옷장에 추가해 보세요.');
+      return [item.name, `<div class="pd2 receipt-detail">
+        <article class="receipt-paper">
+          <div class="receipt-hero${item.sold ? ' soldout' : ''}">${cutImg(item)}${item.sold ? '<span class="receipt-sold">SOLD OUT</span>' : ''}</div>
+          <div class="receipt-product"><span>${esc(mineIt ? '' : brandOf(item))}</span><h2>${esc(item.name)}</h2><p>${esc([item.color, item.kind, item.style].filter(Boolean).join(' / '))}</p></div>
+          <section class="receipt-personal"><h3>나에게 어울릴까?</h3><div class="receipt-note"><b>퍼스널 컬러</b><p>${esc(colorNote)}</p></div><div class="receipt-note"><b>체형 · 핏</b><p>${esc(shapeNote)}</p></div><div class="receipt-note"><b>내 옷장</b><p>${esc(closetNote)}</p></div>${(!profile.personalColor || !profile.bodyShape) ? '<button type="button" class="receipt-style-link" data-act="editProfile">내 정보 채우기 ↗</button>' : ''}</section>
+          ${!mineIt && !item.sold ? `<button type="button" class="receipt-mix" data-act="popMix" data-id="${esc(id)}"><span>이 옷으로 코디하기</span><i>›</i></button>` : ''}
+          ${pair.length ? `<section class="receipt-pairs"><h3>내 옷과 어울려요</h3><div class="receipt-pair-list">${pair.slice(0, 2).map(m => `<button type="button" data-act="product" data-id="${esc(m.id)}" aria-label="${esc(m.name)} 보기"><span>${cutImg(m)}</span><b>${esc(nm(m))}</b></button>`).join('')}</div></section>` : ''}
+          ${R ? `<section class="receipt-facts"><small>ITEM DETAILS</small>${R.fit ? `<p><span>핏</span><b>${esc(R.fit)}</b></p>` : ''}${R.length ? `<p><span>기장</span><b>${esc(R.length)}</b></p>` : ''}${R.sizes?.length ? `<p><span>사이즈</span><b>${esc(R.sizes.join(' · '))}</b></p>` : ''}</section>` : ''}
+          ${!mineIt && !item.sold && best ? `<section class="receipt-price"><h3>${R ? '판매가' : '판매처별 가격'}</h3><div class="receipt-offers">${offers.slice(0, 3).map(o => `<button type="button" data-act="buyNow" data-id="${esc(id)}" data-shop="${esc(o.shop)}"><span>${esc(o.shop)}${o.lowest && offers.length > 1 ? ' <em>최저가</em>' : ''}</span><b>${won(o.price)} <i>›</i></b></button>`).join('')}</div></section>` : ''}
+          ${ootdWith.length ? `<section class="receipt-pairs"><h3>이 옷으로 입은 OOTD</h3><div class="alt-rail ootd-rail">${ootdWith.map(x => `<button type="button" class="alt" data-act="sheetLook" data-person="${esc(x.pid)}" data-i="${x.i}" aria-label="${esc(x.o.name)} 보기"><span class="photo">${lookImgHtml(x.o, state.explore.core)}</span>${esc(x.o.name)}</button>`).join('')}</div></section>` : ''}
+          ${sims.length ? `<section class="receipt-pairs"><h3>비슷한 상품</h3><div class="alt-rail">${sims.map(a2 => `<button type="button" class="alt" data-act="product" data-id="${esc(a2.id)}" aria-label="${esc(a2.name)} 보기"><span class="photo">${visual(a2)}</span>${esc(a2.name)}<small>${won(a2.price)}</small></button>`).join('')}</div></section>` : ''}
+          ${R ? `<p class="receipt-source">상품명, 가격, 핏, 기장과 사이즈는 ${esc(item.shop)}에서 ${esc(R.asOf)}에 가져온 정보예요. 스타일 조언은 옷장과 프로필을 바탕으로 한 제안이에요. <a href="${esc(R.url)}" target="_blank" rel="noopener">현재 상품 정보 확인 ↗</a></p>` : ''}
+        </article>
+        ${!mineIt ? `<div class="receipt-dock">${likeBtn}${item.sold ? `<button type="button" class="receipt-action" data-act="restock" data-id="${esc(id)}">${restocked ? '재입고 알림 끄기' : '재입고 알림'}</button>` : `<button type="button" class="receipt-action" data-act="buyNow" data-id="${esc(id)}" data-shop="${esc(best.shop)}">${won(best.price)} · 구매하기</button>`}</div>` : `<div class="receipt-dock receipt-dock-mine"><button type="button" class="receipt-action" data-act="popMix" data-id="${esc(id)}">이 옷으로 코디하기</button></div>`}
+      </div>`];
+      /* legacy product layout */
       return [item.name, `<div class="pd2">
         <div class="pd2-hero${item.sold ? ' soldout' : ''}">${visual(item)}<span class="pd2-brand">${esc(mineIt ? '내 옷' : brandOf(item))}</span>${item.sold ? '<span class="so-tag">품절</span>' : ''}</div>
         <p class="pd2-lead">${esc(head)}</p>
@@ -1458,6 +1627,11 @@
         <div class="pd2-bar${mineIt ? ' none' : ''}">${mineIt ? ''
           : item.sold ? `<div class="pd2-bp"><b class="gray">품절</b><small>지금은 살 수 없어요</small></div><button type="button" class="pd2-go" data-act="restock" data-id="${id}">${restocked ? '알림 끄기' : '재입고 알림'}</button>`
           : `<div class="pd2-bp"><b>${won(best.price)}</b><small>${esc(best.shop)} ${item.real ? '판매가' : '최저가'}</small></div><span class="pd2-acts">${likeBtn}${item.real ? '' : `<button type="button" class="pd2-go alt2" data-act="popMix" data-id="${id}">코디하기</button>`}<button type="button" class="pd2-go" data-act="buyNow" data-id="${id}" data-shop="${esc(best.shop)}">구매하기</button></span>`}</div></div>`];
+    }
+    if (type === 'diary') {
+      const o = diaryOotd(id); if (!o) return ['내 다이어리', '<p class="sub">기록을 찾지 못했어요.</p>'];
+      const picks = diaryPicks(o), monthDay = `${o.m}월 ${o.d}일`;
+      return ['내 다이어리', `<article class="diary-detail"><div class="diary-photo"><img src="${o.img}" alt="${monthDay}에 등록한 내 코디"><span>${monthDay}</span></div><div class="diary-note"><small>먼털이의 코디 조언</small><p>${esc(diaryAdvice(o))}</p></div>${picks.length ? `<section class="diary-picks"><div><b>같이 두면 좋은 아이템</b><small>스티커를 누르면 상세를 볼 수 있어요</small></div><div class="diary-stickers">${picks.map(it => `<button type="button" data-act="product" data-id="${it.id}" aria-label="${esc(it.name)} 상세 보기"><span>${visual(it)}</span><em>${esc(it.kind || it.name)}</em></button>`).join('')}</div></section>` : ''}</article>`];
     }
     if (type === 'ootd') {
       const dr = state.ootdDraft || (state.ootdDraft = {img: '', items: []}), base = [...W.owned().map(x => W.item(x)), ...state.look.map(e => W.item(e.id))], more = dr.more ? W.catalog.filter(it => !it.sold) : [], pool = [...base, ...more].filter((it, i, a) => it && a.findIndex(z => z && z.id === it.id) === i).slice(0, dr.more ? 12 : 6);
@@ -1504,24 +1678,24 @@
       const {ents, why} = tidyPlan(), sugg = ents.filter(x => why.has(x.it.id));
       const picks = ents.filter(x => !why.has(x.it.id) && !x.it.sold && !owned(x.it) && toneFit(x.it) !== false).map(x => ({...x, pair: pairFor(x.it), wh: whisperOf(x.it)})).filter(x => x.pair.length).sort((x, y) => (y.wh ? 1 : 0) + y.pair.length - (x.wh ? 1 : 0) - x.pair.length).slice(0, 3);
       const wa = w => jong(w) ? '과' : '와';
-      const top = picks.map(({it, pair}) => { const k = pair[0] && (pair[0].kind || pair[0].name.replace(/^내 /, '')), why1 = toneFit(it) === true && profile.personalColor ? `${profile.personalColor}에 잘 어울려요` : k ? `내 ${k}${wa(k)} 잘 맞아요` : ''; return `<button type="button" class="rc" data-act="product" data-id="${it.id}"><span class="rc-ph">${cutImg(it)}</span><span class="rc-t"><small>${esc(brandOf(it))}</small><b>${esc(it.name)}</b><em>${esc(why1)}</em></span><i class="rc-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.500 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button>`; }).join('');
-      const rows = sugg.map(({it}) => `<div class="mixrow"><span class="photo">${visual(it)}</span><span class="tcol"><b>${esc(it.name)}</b><small class="tw">${esc(why.get(it.id))}</small></span><button type="button" class="link" data-act="tidyRemove" data-id="${it.id}" aria-label="${esc(it.name)} 빼기">빼기</button></div>`).join('');
-      if (!ents.length) return ['옷장 맞춤 정리', '<p class="sub">담은 옷이 없어요. 마음에 드는 옷을 담으면 골라 드려요.</p>'];
-      return ['옷장 맞춤 정리', `<p class="sub">옷갈피 AI 분석 기능으로 정리할 옷과 남길 옷을 구분해 봤어요.</p>
-        ${picks.length ? `<h4 class="rc-h">이건 꼭 사세요</h4><div class="rc-list">${top}</div>` : '<p class="sub">아직 꼭 사라고 할 만한 옷은 없어요.</p>'}
-        ${sugg.length ? `<h4 class="rc-h">정리해도 괜찮아요 <small>${sugg.length}벌</small></h4><div class="mixlist">${rows}</div><button type="button" class="btn block tidy-btn" data-act="tidyAuto">추천대로 ${sugg.length}벌 정리하기</button>` : ''}
-        <button type="button" class="link center" data-act="tidyClear" style="margin-top:14px">전부 비우기</button>`];
+      const top = picks.map(({it, pair}) => { const name = pair[0]?.name.replace(/^내 /, ''), why1 = name ? `내 ${name}${wa(name)} ${it.slot === 'bottom' ? '차분하게 입기 좋아요' : it.slot === 'top' ? '깔끔하게 어울려요' : it.slot === 'shoes' ? '함께 신기 좋아요' : '가볍게 매치하기 좋아요'}` : ''; return `<button type="button" class="tidy-pick-card" data-act="product" data-id="${esc(it.id)}"><span class="tidy-pick-image">${cutImg(it)}</span><span class="tidy-pick-copy"><small>${esc(brandOf(it))}</small><b>${esc(it.name)}</b><em>${esc(why1)}</em></span></button>`; }).join('');
+      const rows = sugg.map(({it}) => `<div class="tidy-item"><span class="tidy-image">${cutImg(it)}</span><span class="tidy-copy"><b>${esc(it.name)}</b><em>${esc(why.get(it.id))}</em></span><button type="button" class="tidy-remove" data-act="tidyRemove" data-id="${esc(it.id)}" aria-label="${esc(it.name)} 빼기">빼기</button></div>`).join('');
+      const intro = `<div class="tidy-intro"><h2>먼털이의 옷장 정리</h2><p>${ents.length ? `찜 ${ents.length}벌` : '담아둔 옷 없음'}</p></div>`;
+      return ['옷장 맞춤 정리', `<div class="tidy-detail"><article class="receipt-paper tidy-paper">${intro}
+        ${ents.length ? `${picks.length ? `<section class="tidy-section"><div class="tidy-heading"><h3>눈여겨볼 옷</h3><span>${picks.length}벌</span></div><div class="tidy-picks">${top}</div></section>` : ''}
+        ${sugg.length ? `<section class="tidy-section"><div class="tidy-heading"><h3>다시 살펴볼 옷</h3><span>${sugg.length}벌</span></div><div class="tidy-items">${rows}</div></section>` : `<p class="tidy-empty">지금은 정리할 옷이 없어요.</p>`}
+        <button type="button" class="tidy-clear" data-act="tidyClear">담은 옷 전부 비우기</button>` : `<p class="tidy-empty">마음에 드는 옷을 담으면 함께 살펴볼게요.</p>`}</article>${sugg.length ? `<div class="tidy-dock"><button type="button" class="tidy-action" data-act="tidyAuto"><svg class="tidy-duster-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.2 8.8 5.5-5.5a1.5 1.5 0 0 1 2.1 2.1l-5.5 5.5M12 9.5l2.2-.7 2.1 2.1-.7 2.2M11.5 10.2 4 10M11.5 11.8 3.5 13M12 13.2l-7 3.4M13 14.1 7.5 19M14.5 14.5 11 21M16 14.4 15 21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>추천한 ${sugg.length}벌 정리하기</span></button></div>` : ''}</div>`];
     }
     if (type === 'mixed') {
       if (session && !state.fitCustom && !isFit(session.slots)) session.slots = snapFit(session.slots);
       const its = lookItems().map(x => x.it), pid = session.personId, who = pid ? (people[pid] || {}).label || '' : '';
       const bySlot = {}; its.forEach(i => { bySlot[i.slot] = i; });
       const again = pid ? `data-act="mixCloset" data-person="${pid}"` : 'data-act="mix"';
-      let cellN = 0; const fixedIds = (state.fitCustom && state.fitFixed) || [], cell = it => it ? `<button type="button" class="imc-it${it.sold ? ' is-sold' : ''}${fixedIds.includes(it.id) ? ' fixed' : ''}" style="--d:${(++cellN) * 130 + 380}ms" data-act="product" data-id="${it.id}" aria-label="${esc(it.name)}${it.sold ? ' (품절)' : ''}"><span class="fp-ph">${cutImg(it)}</span>${fixedIds.includes(it.id) ? '<i class="imc-fx" aria-label="고른 옷"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 12.500l4.200 4.200L18.500 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></i>' : ''}<small class="imc-pr">${owned(it) ? '내 옷' : it.sold ? '품절' : won(it.price)}</small>${it.sold ? '<i class="soldtag">품절</i>' : ''}</button>` : '<span></span>';
+      let cellN = 0; const fixedIds = (state.fitCustom && state.fitFixed) || [], cell = it => it ? `<button type="button" class="imc-it${it.sold ? ' is-sold' : ''}${fixedIds.includes(it.id) ? ' fixed' : ''}" style="--d:${(++cellN) * 130 + 380}ms" data-act="product" data-id="${it.id}" aria-label="${esc(it.name)}${it.sold ? ' (품절)' : ''}"><span class="fp-ph">${cutImg(it)}</span>${fixedIds.includes(it.id) ? '<i class="imc-fx" aria-label="고른 옷"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 12.500l4.200 4.200L18.500 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></i>' : ''}<small class="imc-pr">${owned(it) ? '' : it.sold ? '품절' : won(it.price)}</small>${it.sold ? '<i class="soldtag">품절</i>' : ''}</button>` : '<span></span>';
       const g = fitGender(bySlot), mdl = modelFor(bySlot, g);
       return [pid ? `${esc(who)} 옷으로 만든 코디` : '맞춤형 코디 추천', `<div class="imc"><div class="imc-bar"><div class="imc-input"><span data-text="${esc(fitAdvice(bySlot))}"></span><i aria-hidden="true"></i></div><button type="button" class="imc-send${state.fitSavedId ? ' saved' : ''}" data-act="fitSave" aria-label="${state.fitSavedId ? '저장됨, 코디 폴더 보기' : '코디 저장'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.500h10a1 1 0 0 1 1 1V20.500l-6-4.300-6 4.300V4.500a1 1 0 0 1 1-1z" fill="${state.fitSavedId ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"/></svg></button></div>
         <div class="imc-ctl"><div class="imc-seg" role="radiogroup" aria-label="모델 성별"><button type="button" role="radio" aria-checked="${g === 'f'}" class="${g === 'f' ? 'on' : ''}" data-act="modelGender" data-v="f">여성</button><button type="button" role="radio" aria-checked="${g === 'm'}" class="${g === 'm' ? 'on' : ''}" data-act="modelGender" data-v="m">남성</button></div></div>
-        ${(state.fitFixed && state.fitFixed.length) || pid ? '' : `<div class="imc-ctl imc-mine"><div class="imc-seg" role="radiogroup" aria-label="내 옷 사용">${[['auto', '알아서'], ['one', '내 옷 1벌 포함'], ['two', '내 옷 2벌 포함']].map(([v, l]) => `<button type="button" role="radio" aria-checked="${(state.fitMine || 'auto') === v}" class="${(state.fitMine || 'auto') === v ? 'on' : ''}" data-act="fitMine" data-v="${v}">${l}</button>`).join('')}</div></div>`}
+        ${(state.fitFixed && state.fitFixed.length) || pid ? '' : `<div class="imc-ctl imc-mine"><div class="imc-seg" role="radiogroup" aria-label="내 옷 사용"><span class="imc-seg-indicator" aria-hidden="true"></span>${[['auto', '알아서'], ['one', '내 옷 1벌 포함'], ['two', '내 옷 2벌 포함']].map(([v, l]) => `<button type="button" role="radio" aria-checked="${(state.fitMine || 'auto') === v}" class="${(state.fitMine || 'auto') === v ? 'on' : ''}" data-act="fitMine" data-v="${v}">${l}</button>`).join('')}</div></div>`}
         <div class="imc-panel"><i class="imc-grip" aria-hidden="true"></i><div class="imc-grid"><div class="imc-col">${cell(bySlot.top)}${cell(bySlot.bottom)}</div><div class="imc-model${mdl ? '' : ' flat'}">${mdl ? `<img src="assets/model/${g}-${mdl}.png" alt="내 체형 가상 모델이 입은 코디" draggable="false" onerror="this.style.display='none'">` : [bySlot.top, bySlot.bottom, bySlot.shoes].filter(Boolean).map(it => `<span class="imc-fl">${cutImg(it)}</span>`).join('')}</div><div class="imc-col">${cell(bySlot.bag)}${cell(bySlot.shoes)}</div></div></div>${(() => { const buy = its.filter(i => !owned(i) && !i.sold), mineN = its.filter(i => owned(i)).length, soldN = its.filter(i => !owned(i) && i.sold).length, low = buy.reduce((t, i) => t + ((offersOf(i)[0] || i).price), 0), list = buy.reduce((t, i) => t + i.price, 0); return `<div class="imc-cost" aria-label="코디 총액"><div><span>새로 살 옷 <small>(${buy.length})</small></span><b>${won(low)}</b></div><div><span>내 옷 <small>(${mineN})</small></span><b>0원</b></div>${soldN ? `<div><span>품절 <small>(${soldN})</small></span><b>제외</b></div>` : ''}<div class="ic-total"><span>총액</span><b>${won(low)}</b></div></div>`; })()}
         <p class="imc-note">${mdl ? '가상 모델이라 실제 핏과 다를 수 있어요' : '고른 옷 그대로 겹쳐 봤어요'}</p></div>
         ${(() => { const n = its.filter(i => !owned(i) && !i.sold).length, fx = state.fitFixed && state.fitFixed.length; return `${n ? '<button type="button" class="btn primary block" data-act="mixKeep">같이 코디된 상품 담기</button>' : ''}<button type="button" class="btn ${n ? 'secondary' : 'primary'} block" ${again}>${fx ? '다른 조합 보기' : '다시 섞기'}</button>${state.fitSavedId ? `<button type="button" class="link center" style="margin-top:12px" data-act="fitDelete" data-id="${state.fitSavedId}">저장한 코디 지우기</button>` : ''}`; })()}`];
@@ -1559,7 +1733,7 @@
         <div class="checklist">${items.map(i => { const mine = owned(i), later = session.held.has(i.id), tip = tipOf(i), open = state.planOpen === i.id, slot = i.slot;
           return `<div class="crow ${open ? 'open' : ''}"><button type="button" class="crow-main" data-act="planOpen" data-id="${i.id}" aria-expanded="${open}" aria-label="${esc(i.name)} · 다른 옷 보기"><span class="photo">${visual(i)}</span><span class="ct"><b>${esc(i.name)}</b><small>${mine ? '내 옷이라 0원' : i.sold ? '품절' : won(i.price)}${tip ? ' · ' + esc(tip.text) : ''}</small>${checkLine(i)}</span></button>
 
-          ${open ? `<div class="palts" role="group" aria-label="바꿀 옷">${alts(i).map(c => `<button type="button" data-act="planPick" data-slot="${slot}" data-id="${c.id}"><span class="photo">${visual(c)}</span><small>${owned(c) ? '내 옷' : won(c.price)}</small></button>`).join('') || '<p class="watch2">바꿀 만한 옷이 아직 없어요</p>'}</div>` : ''}</div>`; }).join('')}</div>
+          ${open ? `<div class="palts" role="group" aria-label="바꿀 옷">${alts(i).map(c => `<button type="button" data-act="planPick" data-slot="${slot}" data-id="${c.id}"><span class="photo">${visual(c)}</span><small>${owned(c) ? '' : won(c.price)}</small></button>`).join('') || '<p class="watch2">바꿀 만한 옷이 아직 없어요</p>'}</div>` : ''}</div>`; }).join('')}</div>
         <div class="sum-row"><span>합계 · 상품 ${selected.length}개</span><b>${won(purchase)}</b></div>${budgetMsg ? `<p class="sum-note">${esc(budgetMsg)}</p>` : ''}
         <button type="button" class="btn primary block" style="margin-top:14px" data-act="finishCheck">${selected.length ? '구매하러 가기' : '좋아요'}</button>`];
     }
@@ -1592,9 +1766,56 @@
   function renderSheets(restoreScroll) {
     const cur = state.sheets.at(-1);
     if (!cur) { sheetsEl.hidden = true; sheetsEl.innerHTML = ''; return; }
+    if (cur.type === 'ootd') {
+      const dr = state.ootdDraft || (state.ootdDraft = {img: '', items: []});
+      sheetsEl.hidden = false;
+      sheetsEl.innerHTML = `<section class="ootd-camera" role="dialog" aria-modal="true" aria-label="오늘의 코디 등록">
+        <header class="ootd-camera-head"><button type="button" data-act="closeSheet" aria-label="닫기">×</button><h2>오늘의 코디</h2>${dr.img ? '<button type="button" class="ootd-camera-done" data-act="ootdPost">완료</button>' : '<span></span>'}</header>
+        <div class="ootd-camera-frame">${dr.img ? `<img src="${dr.img}" alt="선택한 코디 사진">` : '<div class="ootd-camera-demo"><img src="assets/ootd-camera-demo.jpg" alt=""><svg viewBox="0 0 720 1280" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><ellipse cx="352" cy="158" rx="70" ry="88"/><path d="M282 252 Q351 278 422 252 M282 252 Q232 272 207 335 L159 510 M422 252 Q473 269 500 332 L533 499 M264 287 L247 573 Q350 592 452 573 L438 287 M275 607 L249 844 L262 1095 M420 607 L458 844 L464 1095"/></svg><p class="ootd-guide-hint">가이드에 맞춰 촬영하면<br>더 정확하게 분석할 수 있어요</p></div>'}</div>
+        <div class="ootd-camera-controls"><button type="button" class="ootd-gallery" data-act="demoGalleryOpen" aria-label="갤러리에서 사진 선택"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m4 17 5-5 3 3 3-3 5 5"/></svg></button>${dr.img ? '<button type="button" class="ootd-retake" data-act="ootdRetake" aria-label="다시 찍기"><span>다시 찍기</span></button>' : '<button type="button" class="ootd-shutter" data-act="demoCapture" aria-label="카메라로 촬영"><span></span></button>'}<span class="ootd-control-spacer"></span></div>
+        ${dr.demoGallery ? demoGallery() : ''}
+      </section>`;
+      sheetsEl.querySelector('.ootd-camera-head button').focus({preventScroll: true});
+      return;
+    }
+    if (cur.type === 'ootdComplete') {
+      const entry = diaryOotd(cur.id) || previewOotd();
+      const date = `${entry.y}.${String(entry.m).padStart(2, '0')}.${String(entry.d).padStart(2, '0')}`;
+      sheetsEl.hidden = false;
+      sheetsEl.innerHTML = `<section class="ootd-complete" role="dialog" aria-modal="true" aria-labelledby="ootd-complete-title">
+        <button type="button" class="oc-close" data-act="closeSheet" aria-label="닫기">×</button>
+        <div class="oc-folder"><div class="oc-tab">my diary</div><div class="oc-sheets" aria-hidden="true"></div><article class="oc-page">
+          <h2 id="ootd-complete-title" class="oc-saved">OOTD Saved</h2>
+          <div class="oc-composition"><figure class="oc-polaroid"><span class="oc-clip" aria-hidden="true"></span><img src="${esc(entry.img)}" alt="등록한 오늘의 코디"><figcaption>${date}</figcaption></figure>
+            <button type="button" class="oc-advice" data-act="ootdViewAdvice" data-id="${esc(entry.id)}" aria-label="먼털이의 코디 조언 확인하기"><span class="oc-blur" aria-hidden="true">${esc(diaryAdvice(entry))}</span><span class="oc-question" aria-hidden="true">?</span></button>
+          </div>
+          <button type="button" class="oc-diary-button" data-act="ootdViewAdvice" data-id="${esc(entry.id)}">${state.onboardingComplete ? '다이어리 보기' : '맞춤형 코디 조언 보기'} <span aria-hidden="true">↗</span></button>
+        </article></div>
+      </section>`;
+      sheetsEl.querySelector('.oc-advice').focus({preventScroll: true});
+      return;
+    }
     const [title, body] = sheetContent(cur), prev = sheetsEl.querySelector('.sheet')?.scrollTop || 0;
     sheetsEl.hidden = false;
-    sheetsEl.innerHTML = `<section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="handle" aria-hidden="true"></div><header class="sheet-head"><h3 id="sheet-title">${esc(title)}</h3>${iconBtn('close', '닫기', 'closeSheet')}</header>${body}</section>`;
+    const existing = ['mixed', 'tidy'].includes(cur.type) ? sheetsEl.querySelector(`.sheet[data-sheet-type="${cur.type}"]`) : null;
+    if (restoreScroll && existing) {
+      const header = existing.querySelector('.sheet-head');
+      const oldSeg = existing.querySelector('.imc-mine .imc-seg');
+      header.querySelector('h3').textContent = title;
+      while (header.nextSibling) header.nextSibling.remove();
+      header.insertAdjacentHTML('afterend', body);
+      const newSeg = existing.querySelector('.imc-mine .imc-seg');
+      if (oldSeg && newSeg) {
+        const selected = newSeg.querySelector('button.on')?.dataset.v;
+        newSeg.replaceWith(oldSeg);
+        oldSeg.querySelectorAll('button').forEach(b => { const on = b.dataset.v === selected; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+        requestAnimationFrame(() => positionMineIndicator(oldSeg));
+      }
+      existing.scrollTop = prev;
+      if (cur.type === 'mixed') mountFit();
+      return;
+    }
+    sheetsEl.innerHTML = `<section class="sheet" data-sheet-type="${esc(cur.type)}" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="handle" aria-hidden="true"></div><header class="sheet-head"><h3 id="sheet-title">${esc(title)}</h3>${iconBtn('close', '닫기', 'closeSheet')}</header>${body}</section>`;
     if (restoreScroll) sheetsEl.querySelector('.sheet').scrollTop = prev;
     sheetsEl.querySelector('.icon-btn').focus({preventScroll: true});
     if (cur.type === 'mixed') mountFit();
@@ -1692,7 +1913,7 @@
     afterRender(v, noScroll);
   }
   function afterRender(v, entering) {
-    if (v === 'my') { setTimeout(() => showAsk(false), RM ? 0 : 1100); mountWardrobeFx(); } else $('ask-n')?.remove();
+    if (v === 'my') { mountWardrobeFx(); } else $('ask-n')?.remove();
     const enter = state.enter; state.enter = null;
     if (v === 'onboarding' && ONB[state.step] === 'looks') { state.book = {i: 0}; mountBook(); }
     if (v === 'explore') {
@@ -1749,11 +1970,12 @@
     const P = cores.map(c => ({c, x: c.wx, y: c.wy, s: c.ws}));
     let focus = Math.max(0, cores.findIndex(c => c.id === state.explore.core)); document.getElementById('gc-' + cores[focus].id)?.classList.add('on');
     let ox = P[focus].x, oy = P[focus].y, tx = ox, ty = oy, raf = 0, drag = null, hinted = false, wheelT = 0;
+    let railUserUntil = 0, railFrame = 0, railTarget = -1;
     const lo = {x: Math.min(...P.map(p => p.x)) - 60, y: Math.min(...P.map(p => p.y)) - 60}, hi = {x: Math.max(...P.map(p => p.x)) + 60, y: Math.max(...P.map(p => p.y)) + 60};
     const nearest = (x, y) => P.reduce((bi, p, i) => Math.hypot(p.x - x, p.y - y) < Math.hypot(P[bi].x - x, P[bi].y - y) ? i : bi, 0);
     const setFocus = i => {
       if (i === focus) return; focus = i; const c = cores[i]; state.explore.core = c.id; buzz(6);
-      document.querySelectorAll('.gcard').forEach(e => e.classList.toggle('on', e.id === 'gc-' + c.id)); centerGcard(c.id);
+      document.querySelectorAll('.gcard').forEach(e => e.classList.toggle('on', e.id === 'gc-' + c.id)); if (Date.now() > railUserUntil) centerGcard(c.id);
     };
     const decos = [...field.querySelectorAll('.dp')];
     /* 추구미끼리 이어진 선: 같은 사람이 입은 무드끼리, 가까운 둘씩 */
@@ -1780,6 +2002,26 @@
     const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
     const glide = i => { tx = P[i].x; ty = P[i].y; if (RM) { ox = tx; oy = ty; paint(); } else kick(); };
     const hide = () => { if (!hinted) { hinted = true; $('uhint')?.classList.add('gone'); } };
+    const rail = $('gcards');
+    if (rail) {
+      const userRail = () => { railUserUntil = Date.now() + 1500; };
+      rail.addEventListener('pointerdown', userRail, {passive: true});
+      rail.addEventListener('touchstart', userRail, {passive: true});
+      rail.addEventListener('wheel', userRail, {passive: true});
+      rail.addEventListener('scroll', () => {
+        if (Date.now() > railUserUntil || railFrame) return;
+        railFrame = requestAnimationFrame(() => {
+          railFrame = 0;
+          const rect = rail.getBoundingClientRect(), center = rect.left + rect.width / 2;
+          const card = [...rail.querySelectorAll('.gcard')].reduce((best, el) => {
+            const r = el.getBoundingClientRect(), distance = Math.abs(r.left + r.width / 2 - center);
+            return !best || distance < best.distance ? {el, distance} : best;
+          }, null)?.el;
+          const index = card ? cores.findIndex(c => c.id === card.dataset.core) : -1;
+          if (index >= 0 && index !== railTarget) { railTarget = index; glide(index); hide(); }
+        });
+      }, {passive: true});
+    }
     const enter = () => ACT.zoomCore({core: cores[focus].id}, els[focus]);
     uni = {step: () => {}};
     field.addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY, ox, oy, lx: e.clientX, ly: e.clientY, lt: performance.now(), vx: 0, vy: 0, moved: false}; });
@@ -1940,11 +2182,20 @@
       document.querySelectorAll(`[data-act="obPick"][data-name="${d.name}"]`).forEach(c => c.setAttribute('aria-pressed', String(String(state.draft[d.name]) === c.dataset.v)));
       if (d.name === 'gender' || d.name === 'age') setTimeout(() => { if (state.route.view === 'onboarding' && ONB[state.step] === d.name) ACT.stepNext(); }, 280);
     },
+    demoGalleryOpen: () => { if (state.route.view === 'onboarding') { state.draft.demoGallery = true; render(); } else { state.ootdDraft.demoGallery = true; renderSheets(); } },
+    demoGalleryClose: () => { if (state.route.view === 'onboarding') { state.draft.demoGallery = false; render(); } else { state.ootdDraft.demoGallery = false; renderSheets(); } },
+    demoGalleryPick: d => { const photos = ['assets/ootd-camera-demo.jpg','assets/daily/clean.jpg','assets/daily/minimal.jpg','assets/daily/office.jpg','assets/daily/vintage.jpg','assets/daily/f-senior.jpg'], i = Number(d.i); if (!photos[i]) return; if (state.route.view === 'onboarding') { const a = state.draft.demoPicks || (state.draft.demoPicks = []), k = a.indexOf(i); if (k < 0) a.push(i); else a.splice(k, 1); render(); } else { state.ootdDraft.demoGallery = false; state.ootdDraft.img = photos[i]; renderSheets(); } },
+    demoGalleryDone: () => { const a = state.draft?.demoPicks || []; if (!a.length) return; state.draft.demoGallery = false; state.draft.ootdSelected = a.slice(); ACT.stepNext(); },
+    demoCapture: () => { if (state.ootdDraft) { state.ootdDraft.img = 'assets/ootd-camera-demo.jpg'; renderSheets(); } },
+    obCameraOpen: () => { state.draft.ootdCameraOpen = true; render(); },
+    obCameraBack: () => { state.draft.ootdCameraOpen = false; render(); },
+    obCameraCapture: () => { state.draft.ootdSelected = [0]; ACT.stepNext(); },
+    obPhotoToggle: d => { const a = state.draft.ootdSelected || (state.draft.ootdSelected = [0, 1, 2]), i = Number(d.i), k = a.indexOf(i); if (k < 0) a.push(i); else a.splice(k, 1); render({keepScroll: true}); },
     stepNext: () => {
       if (obBusy) return;
       if (ONB[state.step] === 'body') { state.draft.height = $('ob-height')?.value ?? ''; state.draft.weight = $('ob-weight')?.value ?? ''; }
       if (ONB[state.step] === 'closet') store.set('otgalpi.v3.shops', state.draft.shops || []);
-      if (state.step < ONB.length - 1) obGo(state.step + 1); else SUBMIT.saveProfile();
+      if (state.editing && ONB[state.step] === 'looks') SUBMIT.saveProfile(); else if (state.step < ONB.length - 1) obGo(state.step + 1); else SUBMIT.saveProfile();
     },
     stepBack: () => { if (!obBusy && state.step > 0) obGo(state.step - 1); },
     editProfile: () => { state.draft = null; state.step = 0; state.editing = true; state.history.push({view: 'my', myTab: state.myTab}); state.route = {view: 'onboarding'}; render(); },
@@ -2020,7 +2271,12 @@
     fitSave: () => {
       if (state.fitSavedId) { dismissSheets(); state.wView = 'fits'; state.wFolder = ''; render({keepScroll: true}); return; }
       const o = W.saveOutfit({name: `내 코디 ${W.savedOutfits().length + 1}`, slots: session.slots, original: session.slots}); if (!o) return;
-      state.fitSavedId = o.id; toast('코디 폴더에 저장했어요'); renderSheets(true); render({keepScroll: true}); buzz(12);
+      state.fitSavedId = o.id; toast('코디 폴더에 저장했어요');
+      const saveButton = sheetsEl.querySelector('[data-act="fitSave"]');
+      if (saveButton) { saveButton.classList.add('saved'); saveButton.setAttribute('aria-label', '저장됨, 코디 폴더 보기'); saveButton.querySelector('path')?.setAttribute('fill', 'currentColor'); }
+      const sheet = sheetsEl.querySelector('.sheet');
+      if (sheet && !sheet.querySelector('[data-act="fitDelete"]')) sheet.insertAdjacentHTML('beforeend', `<button type="button" class="link center" style="margin-top:12px" data-act="fitDelete" data-id="${esc(o.id)}">저장한 코디 지우기</button>`);
+      render({keepScroll: true}); buzz(12);
     },
     fitOpen: d => {
       const o = W.savedOutfits()[Number(d.i)]; if (!o) return;
@@ -2035,22 +2291,27 @@
     lkLike: (d, el) => { const b = el.querySelector('b'), on = el.classList.toggle('on'); if (d.c === 'like' && b && /^\d+$/.test(b.textContent)) b.textContent = String(Number(b.textContent) + (on ? 1 : -1)); buzz(on ? 10 : 4); },
     yearMenu: () => { state.yearMenu = !state.yearMenu; render({keepScroll: true}); buzz(4); },
     yearPick: d => { state.histYear = Number(d.v); state.hist = {i: 0}; state.yearMenu = false; { const c = calState(); c.y = Number(d.v); c.m = c.y === 2026 ? 11 : 12; c.d = 1; c.mode = 'month'; } render({keepScroll: true}); buzz(6); },
-    c2Mode: () => { const c = calState(); c.mode = c.mode === 'week' ? 'month' : 'week'; if (c.mode === 'week') { const ph = calPhotos(c.y, c.m); if (!ph[c.d]) c.d = Number(Object.keys(ph).sort((a, b) => b - a)[0] || c.d); } render({keepScroll: false}); buzz(8); },
-    c2Day: d => { const c = calState(); c.y = Number(d.y); c.m = Number(d.m); c.d = Number(d.d); c.mode = 'week'; render({keepScroll: false}); buzz(6); },
+    c2Mode: () => { const c = calState(), previousMode = c.mode; c.mode = c.mode === 'week' ? 'month' : 'week'; if (c.mode === 'week') { const ph = calPhotos(c.y, c.m); if (!ph[c.d]) c.d = Number(Object.keys(ph).sort((a, b) => b - a)[0] || c.d); } renderCalendarMode(previousMode, true); buzz(8); },
+    c2Day: d => { const c = calState(), previousMode = c.mode; c.y = Number(d.y); c.m = Number(d.m); c.d = Number(d.d); c.mode = 'week'; renderCalendarMode(previousMode, false); buzz(6); },
     c2Month: d => { const c = calState(), n = new Date(c.y, c.m - 1 + Number(d.d), 1); c.y = n.getFullYear(); c.m = n.getMonth() + 1; c.d = 1; state.histYear = c.y; render({keepScroll: true}); topEl.innerHTML = header(); buzz(6); },
     c2Week: d => { const c = calState(), n = new Date(c.y, c.m - 1, c.d + 7 * Number(d.d)); c.y = n.getFullYear(); c.m = n.getMonth() + 1; c.d = n.getDate(); state.histYear = c.y; render({keepScroll: true}); buzz(6); },
     globeHist: () => { closeGlobe(); ACT.go({view: 'archive'}); },
     lkShare: () => { const data = {title: currentLook() ? currentLook().name : 'OOTD', url: location.href}; if (navigator.share) navigator.share(data).catch(() => {}); else { try { navigator.clipboard.writeText(data.url); toast('링크를 복사했어요'); } catch (e) { toast('공유는 지원되지 않아요'); } } buzz(8); },
     wOpen: d => { state.wView = d.v; state.wFolder = ''; state.wHome = false; render({keepScroll: false}); buzz(8); },
     wHome: () => { state.wHome = true; state.wSelMode = false; state.wSel = []; render({keepScroll: false}); buzz(6); },
-    ootdOpen: () => { state.ootdDraft = {img: '', items: []}; openSheet('ootd'); },
+    ootdOpen: () => { state.onboardingComplete = false; state.ootdDraft = {img: '', items: []}; openSheet('ootd'); },
+    ootdRetake: () => { if (state.ootdDraft) { state.ootdDraft.img = ''; renderSheets(); } },
     ootdItem: d => { const dr = state.ootdDraft; if (!dr) return; const k = dr.items.indexOf(d.id); if (k >= 0) dr.items.splice(k, 1); else dr.items.push(d.id); renderSheets(true); buzz(6); },
     ootdPost: () => {
       const dr = state.ootdDraft; if (!dr || !dr.img) return; const now = new Date(), first = dr.items.map(id => W.item(id)).find(Boolean), core = first ? ({청순힙: 'clean', 클래식: 'office', 빈티지: 'vintage', 미니멀: 'minimal', 캐주얼: 'senior'}[first.style] || 'clean') : 'clean';
-      store.set(OOTD_KEY, [{id: 'oo-' + Date.now().toString(36), img: dr.img, items: dr.items.slice(), core, y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate(), ts: Date.now()}, ...ootdList()].slice(0, 30));
-      state.ootdDraft = null; dismissSheets(); render({keepScroll: true}); toast('오늘의 OOTD를 올렸어요'); buzz(12);
+      const entry = {id: 'oo-' + Date.now().toString(36), img: dr.img, items: dr.items.slice(), core, y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate(), ts: Date.now()};
+      store.set(OOTD_KEY, [entry, ...ootdList()].slice(0, 30));
+      state.previewDaily = false; state.ootdDraft = null; state.cal2 = {y: entry.y, m: entry.m, d: entry.d, mode: 'month'}; dismissSheets(); openSheet('ootdComplete', entry.id); buzz(12);
     },
-    obShop: d => { const sh = state.draft.shops || (state.draft.shops = []), k = sh.indexOf(d.v); if (k >= 0) sh.splice(k, 1); else sh.push(d.v); const o = $('ob-opts'); if (o) o.innerHTML = obInner('closet'); buzz(6); },
+    ootdViewDiary: () => { dismissSheets(); state.route = {view: 'archive'}; render(); buzz(8); },
+    ootdViewAdvice: d => { const entry = diaryOotd(d.id); if (!entry) return; state.previewDaily = entry.id === 'preview-ootd'; state.cal2 = {y: entry.y, m: entry.m, d: entry.d, mode: 'week'}; dismissSheets(); state.route = {view: 'archive'}; render(); buzz(8); },
+    obShop: d => { const sh = state.draft.shops || (state.draft.shops = []), k = sh.indexOf(d.v); if (k >= 0) sh.splice(k, 1); else sh.push(d.v); state.draft.historyImported = false; render({keepScroll: true}); buzz(6); },
+    obImportHistory: () => { const shops = state.draft.shops || []; if (!shops.length) return; state.draft.historyImported = true; render({keepScroll: true}); toast(`구매한 옷 ${W.owned().length}벌을 불러왔어요`); buzz(12); },
     ootdMore: () => { const dr = state.ootdDraft; if (!dr) return; dr.more = !dr.more; renderSheets(true); buzz(6); },
     popClose: () => wnPopClose(),
     popOpen: d => { wnPopClose(); ACT.product(d); },
@@ -2104,7 +2365,35 @@
     nbPick: d => { if (d.kind === 'y') { state.nbY = Number(d.key); state.nbM = 0; } else state.nbM = Number(d.key); render({keepScroll: true}); buzz(4); },
     nbOpen: d => { if (d.kind === 'archive') openSheet('archive', d.id); else ACT.openLookRec({id: d.id}); },
     tidyRemove: d => { if (!state.look.some(e => e.id === d.id)) return; state.look = state.look.filter(e => e.id !== d.id); saveLook(); renderSheets(true); renderTabs(); render({keepScroll: true}); toast(state.look.length ? `뺐어요 · ${state.look.length}벌 남았어요` : '모두 뺐어요'); buzz(6); },
-    tidyAuto: () => { const {why} = tidyPlan(), ids = new Set(why.keys()), before = state.look.length; if (!ids.size) return; state.look = state.look.filter(e => !ids.has(e.id)); const n = before - state.look.length; saveLook(); renderSheets(true); renderTabs(); render({keepScroll: true}); if (n > 0) toast(`${n}벌을 뺐어요`); buzz(10); },
+    tidyAuto: async () => {
+      if (state.tidyAnimating) return;
+      const ids = [...tidyPlan().why.keys()]; if (!ids.length) return;
+      state.tidyAnimating = true;
+      dismissSheets(); state.wView = 'wish'; state.wFolder = ''; state.wSelMode = false; state.tidyHidden = true; render({keepScroll: false});
+      try {
+        if (!RM) {
+          await new Promise(r => setTimeout(r, 90));
+          const clouds = [], animations = []; let puffIndex = 0;
+          try {
+            for (const card of document.querySelectorAll('.fx-grid .gc[data-id]')) {
+              if (!ids.includes(card.dataset.id)) continue;
+              const box = card.getBoundingClientRect(); if (box.bottom < 0 || box.top > innerHeight) continue;
+              const cloud = document.createElement('div'); cloud.className = 'tidy-puff'; cloud.setAttribute('aria-hidden', 'true');
+              cloud.style.left = `${box.left + box.width / 2}px`; cloud.style.top = `${box.top + box.height * .43}px`;
+              cloud.innerHTML = '<i></i><i></i><i></i><i></i><i></i>'; document.body.appendChild(cloud); clouds.push(cloud);
+              const delay = puffIndex++ * 35;
+              animations.push(card.animate([{opacity:1,transform:'scale(1)'},{opacity:.75,transform:'scale(1.035)',offset:.22},{opacity:0,transform:'scale(.83)'}],{delay,duration:320,easing:'ease-in',fill:'forwards'}).finished);
+              animations.push(cloud.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.3)'},{opacity:1,transform:'translate(-50%,-50%) scale(1.08)',offset:.38},{opacity:.9,transform:'translate(-50%,-52%) scale(1)',offset:.58},{opacity:0,transform:'translate(-50%,-63%) scale(1.2)'}],{delay,duration:480,easing:'ease-out',fill:'both'}).finished);
+              cloud.querySelectorAll('i').forEach((dot, i) => { if (i < 3) return; dot.animate([{transform:'translate(0,0) scale(.4)',opacity:0},{opacity:1,offset:.32},{transform:`translate(${i === 3 ? -12 : 12}px,-13px) scale(1)`,opacity:0}],{delay,duration:480,easing:'ease-out'}); });
+            }
+            await Promise.all(animations);
+          } finally { clouds.forEach(cloud => cloud.remove()); }
+        }
+      } finally {
+        const selected = new Set(ids), before = state.look.length; state.look = state.look.filter(e => !selected.has(e.id)); const n = before - state.look.length;
+        saveLook(); state.tidyAnimating = false; renderTabs(); render({keepScroll: true}); if (n) toast(`${n}벌을 정리했어요`); buzz(10);
+      }
+    },
     tidyClear: () => { if (!window.confirm('담은 옷을 모두 뺄까요?')) return; state.look = []; saveLook(); dismissSheets(); renderTabs(); render({keepScroll: true}); toast('모두 뺐어요'); },
     mixCloset: d => {
       state.fitMine = 'auto';
@@ -2227,6 +2516,7 @@
     calJump: d => { const [y, m] = d.date.split('-').map(Number); state.cal = {y, m: m - 1, sel: d.date}; render({keepScroll: true}); }
   };
   const CHANGE = {
+    obGalleryFile: el => { const f = el.files && el.files[0]; if (!f || !state.draft) return; const url = URL.createObjectURL(f), im = new Image(); im.onload = () => { const k = Math.min(1, 900 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url); if (!state.draft || ONB[state.step] !== 'photos') return; state.draft.ootdPhoto = cv.toDataURL('image/jpeg', .82); state.draft.ootdSelected = [0]; ACT.stepNext(); }; im.onerror = () => { URL.revokeObjectURL(url); toast('사진을 불러오지 못했어요'); }; im.src = url; },
     closetNameSet: el => { const v = el.value.trim().slice(0, 14); store.set(CLOSET_KEY, v || '소현의 옷장'); el.value = closetName(); },
     avatarPick: el => {
       const f = el.files && el.files[0]; if (!f) return; const url = URL.createObjectURL(f), im = new Image();
@@ -2261,6 +2551,7 @@
   const SUBMIT = {
     saveProfile: () => {
       const bg = Math.max(0, Number(state.draft.budgetMan) || 0); budget = {...budget, amount: bg * 10000, only: bg > 0}; store.set(KEYS.budget, budget);
+      if (!state.editing && state.draft.ootdSelected?.length) { const photos = ['assets/ootd-camera-demo.jpg', 'assets/daily/clean.jpg', 'assets/daily/minimal.jpg', 'assets/daily/office.jpg', 'assets/daily/vintage.jpg', 'assets/daily/f-senior.jpg']; const existing = ootdList(); const added = state.draft.ootdSelected.map((i, n) => { const day = new Date(); day.setDate(day.getDate() - n); return {id: state.draft.ootdPhoto && i === 0 ? 'onb-photo-' + Date.now().toString(36) : 'onb-demo-' + i, img: state.draft.ootdPhoto && i === 0 ? state.draft.ootdPhoto : photos[i], items: [], core: 'clean', y: day.getFullYear(), m: day.getMonth() + 1, d: day.getDate(), ts: day.getTime()}; }).filter(o => o.img && !existing.some(x => x.id === o.id)); store.set(OOTD_KEY, [...added, ...existing].slice(0, 30)); }
       profile = normalizeProfile(state.draft); store.set(KEYS.profile, profile);
       finishOnboarding(true);
     },
@@ -2271,10 +2562,11 @@
     }
   };
   async function finishOnboarding(saved) {
+    const showDiary = saved && !state.editing && (state.draft?.ootdSelected?.length || 0) > 0;
     store.set(KEYS.onboarded, 'done'); state.draft = null;
     if (state.editing) { state.editing = false; state.step = 0; state.route = {view: 'my'}; state.history.length = 0; state.feedShown = false; render(); toast(saved ? '내 정보를 반영했어요. 피드가 달라졌어요' : '닫았어요'); return; }
-    if (saved) { state.step = ONB.length; render(); await wait(RM ? 0 : 2200); }
     state.step = 0; state.history.length = 0; state.route = {view: 'explore'}; state.explore = {level: 'universe', core: 'clean', person: null}; state.enter = 'in'; render();
+    if (showDiary && ootdList().length) { state.onboardingComplete = true; openSheet('ootdComplete', ootdList()[0].id); }
   }
 
   /* 썸네일 꾹 누르기 → 이모지 툴팁. 이모지 하나 누르면 찜 완료(이유 = 그 이모지) */
@@ -2287,16 +2579,16 @@
   function setDeskTitle() { const c = deskCore(), el = document.getElementById('desk-title'); if (el) { el.querySelector('.t').textContent = EN_NAME[c.id] || c.name; el.querySelector('.sub').textContent = `(${c.desc})`; el.dataset.core = c.id; } }
   /* 코디 보드용 누끼(배경 없는 PNG). 파일은 assets/cut/<상품id>.png */
   const CUT_IDS = new Set(['knit', 'denim', 'bag', 'shoes', 'blazer', 'hood', 'slacks', 'blue-jeans', 'midi-skirt', 'loafers', 'sneakers', 'mary-janes', 'tote', 'crossbody', 'pouch', 'owned-knit', 'owned-shirt', 'owned-denim', 'owned-slacks', 'owned-boots', 'owned-sneakers', 'owned-bag', 'owned-tote', 'knit-2', 'knit-3', 'blazer-2', 'hood-2', 'tee-2', 'tee-3', 'slacks-2', 'slacks-3', 'denim-2', 'skirt-2', 'loafers-2', 'sneakers-2', 'shoes-2', 'mary-janes-2', 'bag-2', 'tote-2', 'crossbody-2', 'blazer-3', 'hood-3', 'skirt-3', 'loafers-3', 'sneakers-3', 'shoes-3', 'mary-janes-3', 'tote-3', 'crossbody-3']);
-  const cutImg = it => CUT_IDS.has(it.id) ? `<img src="assets/cut/${it.id}.png" alt="" draggable="false">` : `<span class="fp-fallback">${visual(it)}</span>`;
+  const cutImg = it => it.id === 'owned-skirt' ? `<img src="assets/cut/skirt-2.png" alt="" draggable="false">` : CUT_IDS.has(it.id) ? `<img src="assets/cut/${it.id}.png" alt="" draggable="false">` : `<span class="fp-fallback">${visual(it)}</span>`;
   const FIT_NAMES = ['Today\'s fit', 'Main character fit', 'Weekend fit', 'Lazy day fit', 'Date night fit', 'Coffee run fit'];
   /* 메시지 입력창이 한 글자씩 타이핑되고, 그동안 모델과 상품이 차례로 나타난다 */
   /* 입력창에 타이핑되는 AI 조언: 준비된 코디마다 다른 문장 + 담아 둔 옷·내 톤에 맞춘 한 줄. */
   const FIT_ADVICE = {
-    1: ['흰 셔츠에 슬랙스, 로퍼까지. 출근길에 그대로 나가도 좋아요.', '전부 내 옷이라 사지 않아도 바로 입을 수 있어요.'],
+    1: ['흰 셔츠와 슬랙스로 단정하게 맞췄어요.', '로퍼와 토트백으로 차분하게 마무리해요.'],
     2: ['니트에 데님, 부츠로 포근하게 맞췄어요.', '블랙 가방이 전체 톤을 잡아 줘요.'],
     3: ['재킷을 입으면 슬랙스와 로퍼가 한 벌처럼 이어져요.', '크로스백으로 단정함을 한 겹 풀어 줬어요.'],
     4: ['후디와 청바지는 실패 없는 주말 조합이에요.', '스니커즈로 가볍게 마무리했어요.'],
-    5: ['아이보리 니트와 청바지, 밝은 톤으로 가볍게 맞췄어요.', '토트백까지 내 옷이라 바로 입을 수 있어요.'],
+    5: ['아이보리 니트와 청바지로 가볍게 맞췄어요.', '밝은 토트백이 편안한 분위기를 더해요.'],
     6: ['재킷에 와이드 데님을 매치하면 단정한데 힘이 빠져 보여요.', '부츠가 아래쪽 무게를 잡아 줘요.'],
     7: ['니트에 미디 스커트, 메리제인으로 차분하고 부드러운 무드예요.', '작은 파우치가 포인트가 돼요.'],
     8: ['재킷과 플리츠 스커트는 단정한 오피스 무드예요.', '메리제인으로 딱딱함을 풀어 줬어요.']
@@ -2305,13 +2597,20 @@
     const f = FIT_SETS.find(x => Object.entries(x.slots).every(([sl, id]) => by[sl] && by[sl].id === id)), all = Object.values(by).filter(Boolean), ks = all.map(i => String(i.kind || '')), has = (...q) => ks.some(k => q.some(x => k.includes(x)));
     const gen = [(has('재킷', '셔츠', '로퍼') ? '단정하게 갖춰 입은 조합이에요.' : has('후디', '스니커즈') ? '편하게 입기 좋은 조합이에요.' : has('스커트', '플랫') ? '차분하고 부드러운 무드예요.' : '무난하게 어울리는 조합이에요.'), all.every(i => NEUTRAL.includes(i.color)) ? '색이 한 톤으로 모여서 깔끔해요.' : '포인트 색이 하나라 눈에 띄어요.'], list = (f && FIT_ADVICE[f.n]) || gen;
     const base = list[(hash(state.fitSeed || '') + (state.fitTick = (state.fitTick || 0) + 1)) % list.length];
-    const its = Object.values(by).filter(Boolean), wishIt = its.find(i => !owned(i) && isSaved(i.id)), off = its.find(i => toneFit(i) === false);
-    const tail = off ? `${off.kind || off.name}${eun(off.kind || off.name)} 내 톤보다 조금 튀어요.` : wishIt ? `담아 둔 ‘${wishIt.name}’이 들어갔어요.` : '';
-    return tail ? `${base} ${tail}` : base;
+    return base;
   }
   let fitTimer = 0;
+  function positionMineIndicator(seg) {
+    const active = seg?.querySelector('button.on'), indicator = seg?.querySelector('.imc-seg-indicator');
+    if (!active || !indicator) return;
+    indicator.style.width = `${active.offsetWidth}px`;
+    indicator.style.transform = `translateX(${active.offsetLeft}px)`;
+    indicator.style.opacity = '1';
+  }
   function mountFit() {
     clearTimeout(fitTimer);
+    const seg = sheetsEl.querySelector('.imc-mine .imc-seg');
+    if (seg && !seg.querySelector('.imc-seg-indicator')?.style.opacity) positionMineIndicator(seg);
     const sp = sheetsEl.querySelector('.imc-input span'); if (!sp) return;
     const full = sp.dataset.text || '', send = sheetsEl.querySelector('.imc-send'), bar = sheetsEl.querySelector('.imc-input');
     if (RM) { sp.textContent = full; return; }
@@ -2529,7 +2828,11 @@
   }
   async function boot() {
     try { const r = await fetch('assets/gen/manifest.json', {cache: 'no-cache'}); if (r.ok) GEN = new Map((await r.json()).map(f => [f.replace(/\.[^.]+$/, ''), f])); } catch { /* 생성 이미지 없음 */ }
-    seedDemo(); sweepExpired(); loadSession(); render();
+    seedDemo(); if (new URLSearchParams(location.search).get('preview') !== 'tidy') sweepExpired(); loadSession(); if (new URLSearchParams(location.search).get('preview') === 'onboarding-photos') { state.draft = {...profile, styles: [...profile.styles], budgetMan: 0}; state.editing = false; state.step = ONB.indexOf('photos'); state.route = {view: 'onboarding'}; }
+    if (new URLSearchParams(location.search).get('preview') === 'tidy') { profile = normalizeProfile({...profile, personalColor: '여름 쿨', bodyShape: '균형형'}); state.route = {view: 'my'}; state.look = ['knit','denim','bag','midi-skirt','blazer','loafers','tote','sneakers','pouch','slacks','hood','tee-2','mary-janes'].map((id, i) => ({id, savedAt: Date.now() - i * 60000, reason: ''})); state.askOff = true; }
+    render();
+    if (new URLSearchParams(location.search).get('preview') === 'tidy') openSheet('tidy');
+    if (new URLSearchParams(location.search).get('preview') === 'ootd-complete') openSheet('ootdComplete');
   }
   boot();
 })();

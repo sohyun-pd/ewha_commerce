@@ -1913,7 +1913,7 @@
     afterRender(v, noScroll);
   }
   function afterRender(v, entering) {
-    if (v === 'my') { setTimeout(() => showAsk(false), RM ? 0 : 1100); mountWardrobeFx(); } else $('ask-n')?.remove();
+    if (v === 'my') { mountWardrobeFx(); } else $('ask-n')?.remove();
     const enter = state.enter; state.enter = null;
     if (v === 'onboarding' && ONB[state.step] === 'looks') { state.book = {i: 0}; mountBook(); }
     if (v === 'explore') {
