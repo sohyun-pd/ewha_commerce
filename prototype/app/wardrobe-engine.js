@@ -60,14 +60,14 @@
   ].map(entry => Object.freeze({photo: null, sold: false, ...entry})));
 
   const starters = [
-    {id: 'owned-knit', name: '내 아이보리 골지 니트', slot: 'top', style: '청순힙', color: '아이보리', kind: '니트'},
-    {id: 'owned-shirt', name: '내 흰색 코튼 셔츠', slot: 'top', style: '클래식', color: '화이트', kind: '셔츠'},
-    {id: 'owned-denim', name: '내 차콜 와이드 진', slot: 'bottom', style: '빈티지', color: '차콜', kind: '데님'},
-    {id: 'owned-slacks', name: '내 블랙 슬랙스', slot: 'bottom', style: '클래식', color: '블랙', kind: '슬랙스'},
-    {id: 'owned-boots', name: '내 검정 앵클 부츠', slot: 'shoes', style: '미니멀', color: '블랙', kind: '부츠'},
-    {id: 'owned-sneakers', name: '내 크림 스니커즈', slot: 'shoes', style: '캐주얼', color: '아이보리', kind: '스니커즈'},
-    {id: 'owned-bag', name: '내 블랙 숄더백', slot: 'bag', style: '빈티지', color: '블랙', kind: '숄더백'},
-    {id: 'owned-tote', name: '내 캔버스 토트', slot: 'bag', style: '캐주얼', color: '아이보리', kind: '토트백'}
+    {id: 'owned-knit', name: '아이보리 골지 니트', slot: 'top', style: '청순힙', color: '아이보리', kind: '니트'},
+    {id: 'owned-shirt', name: '흰색 코튼 셔츠', slot: 'top', style: '클래식', color: '화이트', kind: '셔츠'},
+    {id: 'owned-denim', name: '차콜 와이드 진', slot: 'bottom', style: '빈티지', color: '차콜', kind: '데님'},
+    {id: 'owned-slacks', name: '블랙 슬랙스', slot: 'bottom', style: '클래식', color: '블랙', kind: '슬랙스'},
+    {id: 'owned-boots', name: '검정 앵클 부츠', slot: 'shoes', style: '미니멀', color: '블랙', kind: '부츠'},
+    {id: 'owned-sneakers', name: '크림 스니커즈', slot: 'shoes', style: '캐주얼', color: '아이보리', kind: '스니커즈'},
+    {id: 'owned-bag', name: '블랙 숄더백', slot: 'bag', style: '빈티지', color: '블랙', kind: '숄더백'},
+    {id: 'owned-tote', name: '캔버스 토트', slot: 'bag', style: '캐주얼', color: '아이보리', kind: '토트백'}
   ].map(entry => Object.freeze(asOwned({...entry, sample: true})));
 
   const publicLooks = {
