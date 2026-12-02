@@ -24,7 +24,7 @@
 
 ## 영상 및 이미지 상태
 
-- 발표용 영상: `demo/exports/`의 `onboarding-showcase.mp4`, `home-exploration-smooth.mp4`, `mood-detail-with-long-press.mp4`, `my-closet.mp4`, `duster-trimmed.mp4`, `archive-trimmed.mp4`.
+- 발표용 영상은 로컬과 Figma에서 관리하며 GitHub에는 포함하지 않는다. 로컬의 `demo/exports/`에는 기존 영상이 있고, Maps로 제목을 수정한 호환 영상은 `demo/maps-compatible/`에 있다.
 - 최신 영상을 기존 장표에 넣었지만, 상품 비교와 코디 만들기 장표는 각각 앞 장표와 같은 전체 영상을 재사용하므로 앞 장면이 반복될 수 있다.
 - 현재 영상은 이전 430×794 화면 기준이다. 393×852 뷰포트, 1179×2556, 실제 60fps로 다시 녹화하는 작업은 아직 완료되지 않았다. 크기만 늘리거나 프레임을 복제한 영상을 완료된 재녹화로 소개하지 않는다.
 - 현재 동작하는 앱 화면과 사용자가 확인한 영상을 우선한다. 장표를 위해 앱에 없는 화면이나 기능을 만들어 내지 않는다.
