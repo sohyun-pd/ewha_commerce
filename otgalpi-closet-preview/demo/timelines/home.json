@@ -1,0 +1,12 @@
+{
+  "opening": 1600,
+  "action": 900,
+  "globeSettle": 1000,
+  "globeDrag": 340,
+  "mapSettle": 750,
+  "mapDrag": 380,
+  "sheetHold": 1600,
+  "detailHold": 1700,
+  "searchHold": 2200,
+  "dragDuration": 720
+}
