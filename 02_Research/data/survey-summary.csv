@@ -1,4 +1,7 @@
 metric_id,metric,selected_count,answered_count,slide_percent,source_type,figma_node
+AGE_20,20대 설문 참여자,20,30,,author_correction,3:70
+AGE_30,30대 설문 참여자,5,30,,author_correction,3:70
+AGE_40,40대 설문 참여자,5,30,,author_correction,3:70
 S01,타인의 착장이 옷 선택에 도움,19,30,63,presentation_reference,3:39
 S02,내 옷으로 비슷하게 코디한 경험,14,29,48,presentation_reference,3:39
 S03,참고한 스타일을 실제 구매한 경험,11,29,38,presentation_reference,3:39
