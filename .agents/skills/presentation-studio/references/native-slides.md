@@ -1,0 +1,21 @@
+# Native Figma Slides workflow
+
+## Inspect the reference and target
+
+- Load Figma's `figma-use` and `figma-use-slides` guidance for native Slides calls where available. Use `create_session` when exposed and pass its session ID on file operations. For Slides use `use_figma` rather than Design-only metadata tools. Confirm `figma.editorType`, enumerate `SLIDE` nodes and obtain slide IDs. Render with `get_screenshot` or `slide.screenshot()`.
+- The default somewear deck was observed as 27 slides at 1920 × 1080. Its second slide (node `73:18`) had two centered text boxes, with Pretendard Regular 60 px and ExtraBold 72 px, tracking of −2.5% and −2.8%, and line height of 124%. Other pages use other treatments, including 42dot Sans and Cormorant Garamond. Treat this as an example of page-specific measurements. Re-read the live file for current values and layout roles.
+- Capture `absoluteTransform` or `absoluteBoundingBox` and compute positions relative to each slide. Record x and y in pixels, normalized by slide size when comparing different dimensions. Inspect image fill scale modes, transform/crop and bounds. For text with mixed formatting read `getStyledTextSegments` for font name, size, weight, letter spacing and line height. Compare line breaks and image occupancy in the render as well as measurements.
+- For a revision, verify the slide ID, relevant editable child IDs and any existing notes, motion cues or skips. Keep approved slides, notes, assets and the surrounding sequence within the requested edit boundary.
+
+## Edit and read back
+
+- For a new deck use the Figma file creation tool with `editorType: "slides"` and a plan or project from the requested destination. For revisions edit the live target. Use `use_figma` with the file key to create native slides and elements. Add elements to their actual parent before setting x/y. Load fonts with `figma.loadFontAsync` before editing text. Do not use `createPage()` in Slides or attach layout properties to the grid or row. Use new editable objects for diagrams and data marks. Keep individual fonts, sizes, styles, letter spacing, line height, and image crop editable where supported.
+- Use existing project UI and source assets first. For a new editorial image, use available image generation or imports, then place it into a native image layer with the intended bounds and crop. Verify it rendered at the intended size.
+- Write notes via `slide.speakerNotes`, which supports lists, bold, and italics. For edits preserve notes that are outside scope. Return affected slide and element IDs from mutations and read the resulting properties and notes back in a separate call.
+- Make small coherent edit batches. Inspect results before retrying a partial or ambiguous mutation to avoid creating duplicates. Check title and subtitle placement, margins, bounds, overlaps, clipping, text wrapping, charts and labels, crop, slide order, skips, notes, and total talk time. Compare representative reference and target renders at equal scale, then scan the target deck at thumbnail size.
+
+## Transitions and motion
+
+- Choose cues, matching layer identity and durations from the reference and narrative. Prefer actual runtime capture for project UI motion. Inspect the latest implementation with GitHub and use source-grounded shots with high resolution, clean cropping, and no browser chrome. Treat motion prototypes as prototypes and report measured capture fps where known.
+- Native Slides Plugin API methods `getSlideTransition()` and `setSlideTransition()` are documented as unimplemented. For slide transitions or media embeds that are unavailable through the API, use the Figma Slides editor controls through the connected browser when available and authorized. Set the requested transition (including duration if exposed) for the intended slide pair, and set applicable media playback controls. Read the controls back and verify in Present mode, including the motion and restart behavior.
+- If the editor or playback is unavailable, still complete the editable slides and notes. Record the exact pending transition or media cue and its slide in the handoff. State whether settings or playback were actually verified. Do not report completion for a transition or embed on the basis of notes, an external prototype or a still image.

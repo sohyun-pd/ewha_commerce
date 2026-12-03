@@ -2,7 +2,23 @@
 
 현재 구현과 제출 문서를 연결하는 제품 명세다. 요구사항은 기능 구현, 시연 데이터, 외부 연동을 구분한다.
 
-- [PRD](PRD.md): 목적·범위·기능 요구사항과 수용 기준
-- [정보 구조](INFORMATION_ARCHITECTURE.md): 화면과 진입점, 상태 구조
-- [리서치 연결](../02_Research/SYNTHESIS.md): 근거에서 기능으로 이어지는 해석
-- [검증 시나리오](../10_Workflow_Validation/TEST_PLAN.md): 요구사항별 확인 과업
+## 개발 문서 읽는 순서
+
+| 문서 | 개발자가 결정할 수 있는 내용 |
+| --- | --- |
+| [PRD](PRD.md) | 제품 목적, 범위, 기능 ID와 완료 조건 |
+| [정보 구조](INFORMATION_ARCHITECTURE.md) | 화면 계층과 주요 진입점 |
+| [화면 명세](SCREEN_SPEC.md) | 화면별 구성, 진입 조건, 이벤트와 결과 |
+| [기능 상세](FUNCTIONAL_SPEC.md) | 주요 흐름의 처리 순서와 예외 |
+| [상태 전이](STATE_MACHINES.md) | 편집·저장·취소·전환 상태의 규칙 |
+| [데이터 모델](DATA_MODEL.md) | 실제 저장 키, 필드, 정규화와 관계 |
+| [비즈니스 규칙](BUSINESS_RULES.md) | 찜·폴더·보유품·추천·합계·자동 정리 |
+| [인터랙션 명세](INTERACTION_SPEC.md) | 제스처, 모션, 포커스와 중단 처리 |
+| [예외·복구](EDGE_CASES.md) | 빈 상태, 오류, 저장 실패, 데이터 변경 |
+| [인수 테스트](ACCEPTANCE_TESTS.md) | 조건·행동·기대 결과로 정의한 검증 |
+| [개발 순서](IMPLEMENTATION_PLAN.md) | 의존성, 작업 단위, 릴리스 체크 |
+| [확장 아키텍처](SERVICE_ARCHITECTURE.md) | 프로토타입과 실서비스의 경계·API·개인정보 |
+
+현재 코드의 동작과 앞으로 충족해야 할 품질 요건을 구분한다. 이 문서 묶음은 현재 로컬 MVP를 재현·수정하기 위한 기준이며, 실시간 상품·계정·결제 연동은 확장 아키텍처의 별도 범위다.
+
+리서치 근거는 [종합](../02_Research/SYNTHESIS.md), 사람 대상 검증은 [검증 계획](../10_Workflow_Validation/TEST_PLAN.md)에 연결한다. 코드 검사가 통과했다고 새로운 제품 요구사항까지 전부 구현됐다고 간주하지 않는다.

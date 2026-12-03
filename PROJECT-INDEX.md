@@ -1,4 +1,4 @@
-# 옷갈피 프로젝트 목차
+# somewear 프로젝트 목차
 
 조사에서 설계·구현·검증으로 이어지는 제출 자료의 목차다. 실행 방법은 [README](README.md), 현재 기능은 [PRODUCT-STATUS](PRODUCT-STATUS.md)를 먼저 읽는다.
 
@@ -16,3 +16,10 @@
 | 10 | [검증](10_Workflow_Validation/README.md) | 과업·지표·개발 검증 결과 |
 
 개발 기준은 [개발 안내](docs/DEVELOPMENT.md), 시각 자료는 [이미지·글꼴](docs/ASSETS.md), 자동 녹화·검증은 [demo 안내](demo/README.md)에 있다.
+
+## 함께 보관하는 제작·변경 기준
+
+- [스킬 전체 목록](skills/README.md): PPT·영상 원본과 한국어 카피·리서치·심리학·모션 지침.
+- [디자인 철학](07_Design_System/DESIGN_PHILOSOPHY.md)과 [마이크로카피](07_Design_System/MICROCOPY.md).
+- [버전·실패 기록](history/README.md): v1·v2 원본, 과거 코드 백업 인덱스, 바꾼 이유.
+- [개발 명세 묶음](06_IA_PRD/README.md): 화면·상태·데이터·규칙·오류·인수 테스트·개발 순서.

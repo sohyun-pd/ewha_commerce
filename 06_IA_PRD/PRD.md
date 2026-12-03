@@ -1,6 +1,12 @@
-# 옷갈피 제품 요구사항 명세
+# somewear 제품 요구사항 명세
 
 기준일: 2026-12-03. 대상은 이 저장소 `prototype/app/`의 실행 가능한 모바일 웹 프로토타입이다.
+
+이 문서는 제품의 상위 계약이다. 개발 상세는 [화면 명세](SCREEN_SPEC.md), [기능 처리](FUNCTIONAL_SPEC.md), [상태 전이](STATE_MACHINES.md), [데이터](DATA_MODEL.md), [규칙](BUSINESS_RULES.md), [인터랙션](INTERACTION_SPEC.md), [예외](EDGE_CASES.md), [인수 테스트](ACCEPTANCE_TESTS.md)와 [구현 순서](IMPLEMENTATION_PLAN.md)를 함께 읽는다. [실서비스 확장](SERVICE_ARCHITECTURE.md)은 현재 구현과 분리한 다음 단계의 계약이다.
+
+## 개발 완료의 정의
+
+완료는 화면 존재, 유효 입력, 상태 갱신, 영속 저장, 오류·취소·재진입, 접근성·성능, 인수 테스트가 함께 충족된 상태다. 정적 화면이나 성공 토스트만으로 기능을 완료 처리하지 않는다. 현재 코드의 구현 여부와 향후 품질 요건은 상세 문서에서 구분한다.
 
 ## 목적과 대상
 

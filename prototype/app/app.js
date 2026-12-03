@@ -1,9 +1,9 @@
-/* 옷갈피 v2 — 탐색(궤도 → 코어 → 옷장 문 열기) · OOTD 분해/캐치 · MY 피드 · 내 LOOK.
+/* somewear v2 — 탐색(궤도 → 코어 → 옷장 문 열기) · OOTD 분해/캐치 · MY 피드 · 내 LOOK.
    AI는 채팅이 아니라 화면 곳곳의 조용한 제안(whisper)으로만 나타난다. 옷장·MIX 규칙은 wardrobe-engine.js를 사용한다. */
 (() => {
   'use strict';
   const W = window.OtgalpiWardrobe;
-  const BRAND = 'OTGALPI'; /* 이전 버전(legacy/옷갈피_실제웹앱_취향궤도_LOOK.html)의 영문 워드마크. 새 로고가 정해지면 여기 한 곳만 바꾼다 */
+  const BRAND = 'somewear'; /* 이전 버전(legacy/somewear_실제웹앱_취향궤도_LOOK.html)의 영문 워드마크. 새 로고가 정해지면 여기 한 곳만 바꾼다 */
   const $ = id => document.getElementById(id);
   const appEl = $('app'), topEl = $('top'), viewEl = $('view'), barEl = $('bar'), tabsEl = $('tabs'), sheetsEl = $('sheets'), toastEl = $('toast'), fxEl = $('fx');
   const auroraEl = appEl.querySelector('.aurora');
@@ -62,7 +62,7 @@
   const holdReasons = ['가격 내리면', '사이즈 확인', '후기 더 볼래요', '더 찾아볼래요'];
   const DAY = 864e5;
   const archives = [
-    {date: '2026-11-18', title: '지금의 취향', photo: 'girl', source: '옷갈피에 저장', items: ['knit', 'denim']},
+    {date: '2026-11-18', title: '지금의 취향', photo: 'girl', source: 'somewear에 저장', items: ['knit', 'denim']},
     {date: '2024-05-09', title: '오피스 코어', photo: 'work', source: '29CM 구매 기록', items: ['blazer', 'bag']},
     {date: '2022-09-17', title: '청순했던 때', photo: 'senior', source: '무신사 장바구니 기록', items: ['shoes', 'knit']}
   ];
@@ -281,7 +281,7 @@
   const lookWithinCap = c => !state.priceCap || c <= (state.priceCap === -1 ? (budgetLeft() ?? Infinity) : state.priceCap);
   const lookCost = o => Object.values(o.slots).map(id => W.item(id)).filter(i => i && !owned(i) && !i.sold).reduce((t, i) => t + i.price, 0);
   const withinBudget = cost => !budget.only || budgetLeft() === null || cost <= budgetLeft();
-  function autoPlan() { /* 사용자에게 이유를 묻지 않고, 옷갈피가 먼저 정리한다: 내 옷이 더 잘 맞으면 대체, 예산이 넘치면 나중에 */
+  function autoPlan() { /* 사용자에게 이유를 묻지 않고, somewear가 먼저 정리한다: 내 옷이 더 잘 맞으면 대체, 예산이 넘치면 나중에 */
     if (!session || session.planned) return; session.planned = true;
     let left = budgetLeft();
     lookItems().forEach(({slot, it}) => {
@@ -357,7 +357,7 @@
   function lookName() { return state.lookView ? (W.outfits(state.lookView.personId)[state.lookView.index]?.name || 'OOTD') : 'OOTD'; }
   function header() {
     const v = state.route.view, ex = state.explore;
-    if (v === 'onboarding') return `<span class="brand onb-brand"><img src="assets/logo.svg" alt="옷갈피"></span>${state.step < ONB.length ? `<button type="button" class="btn soft small" data-act="skipOnboarding">${state.editing ? '닫기' : '건너뛰기'}</button>` : '<span></span>'}`;
+    if (v === 'onboarding') return `<span class="brand onb-brand"><img src="assets/logo.svg" alt="somewear"></span>${state.step < ONB.length ? `<button type="button" class="btn soft small" data-act="skipOnboarding">${state.editing ? '닫기' : '건너뛰기'}</button>` : '<span></span>'}`;
     if (v === 'my' || v === 'look' || (v === 'explore' && ex.level === 'universe')) return '';
     let title = {bench: '옷장', wardrobe: '내 옷장', archive: '지난 기록', fitmap: '내 코디 지도'}[v] || '';
     if (v === 'explore') title = ex.level === 'core' ? cores.find(c => c.id === ex.core).name : people[ex.person]?.label;
@@ -962,7 +962,7 @@
     if (!force && (state.askOff || store.raw(ASK_SNOOZE) === askToday())) return;
     state.askOff = false;
     const el = document.createElement('aside'); el.id = 'ask-n'; el.className = 'ask-n'; el.setAttribute('role', 'status'); el.setAttribute('aria-label', '일주일 OOTD');
-    el.innerHTML = `<div class="an-top"><span class="an-ic">옷</span><b>옷갈피</b><small>지금</small><button type="button" class="an-x" data-act="askClose" aria-label="알림 치우기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></svg></button></div>
+    el.innerHTML = `<div class="an-top"><span class="an-ic">옷</span><b>somewear</b><small>지금</small><button type="button" class="an-x" data-act="askClose" aria-label="알림 치우기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></svg></button></div>
       <button type="button" class="an-body" data-act="weekOpen"><span class="an-tx"><b>일주일 OOTD 올리기</b><small>내 추구미를 분석해 드려요</small></span></button>
       <div class="an-acts"><button type="button" class="an-a pri" data-act="weekOpen">올리기</button><button type="button" class="an-a" data-act="askClose">나중에</button></div>`;
     appEl.appendChild(el);
@@ -2494,7 +2494,7 @@
       if (selected.length) { state.sheets.pop(); openSheet('purchase'); return; }
       ACT.doneLook();
     },
-    doneLook: () => { const later = lookItems().filter(x => session.held.has(x.it.id) && !owned(x.it) && !x.it.sold).length; dismissSheets(); toast(later ? '살 옷은 판매처로, 나중에 고른 옷은 옷갈피가 지켜볼게요' : '정리했어요 · 기억에 남겨 뒀어요'); state.myTab = 'stash'; setTimeout(() => tab('my'), RM ? 0 : 900); },
+    doneLook: () => { const later = lookItems().filter(x => session.held.has(x.it.id) && !owned(x.it) && !x.it.sold).length; dismissSheets(); toast(later ? '살 옷은 판매처로, 나중에 고른 옷은 somewear가 지켜볼게요' : '정리했어요 · 기억에 남겨 뒀어요'); state.myTab = 'stash'; setTimeout(() => tab('my'), RM ? 0 : 900); },
     decide: d => {
       const it = W.item(d.id), slot = d.slot; if (!it) return;
       if (d.v === 'have') {

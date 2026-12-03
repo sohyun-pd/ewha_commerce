@@ -1,0 +1,24 @@
+# Narrative, microcopy, motion and verification
+
+## Research and storytelling
+Find the question the professor needs answered: why this is worth doing, how prior work led here, what the designer learned, what changed, and how the result could be tested. A midterm-to-final arc is problem → evidence → reframing → design decisions → implementation → validation → answer to opening question. Not every project needs the same order. Use the source material to decide. Include original user flow, alternatives, limitations, edge cases and design rationale when they matter. Distinguish implemented, mocked, hypothesized and measured. Never invent numbers, interview quotes, participant names, study results, technical capabilities or tests. If a layout needs example data, mark it locally and preserve the actual data separately. Place supporting document paths and versions in notes, not decorative footers. Keep sample size and uncertainty visible near chart. Speaker notes must say what to speak, not simply repeat the slide. Allocate duration per page and reserve a buffer.
+
+## Korean writing
+Use the supplied malmat / ux-writing-kr skill where available. Accuracy before brevity, clarity before wit. Natural native Korean, specific user action, consistent register. Avoid translations like "내 옷으로 맞춰 봐요"; use "이미 가진 옷으로 코디해요". Use "코디" rather than jargon "착장" when writing for general users; retain technical terms where needed. Avoid "닿는다", "잇다", "동작이 읽히는", "행동은 다시 고르다", empty metaphors, "새로운 경험을 선사", "혁신적", excessive "단순히 ~를 넘어", hollow marketing questions and AI-sounding sentence fragments. Do not ban ordinary words when they actually convey meaning. Headlines should express the real insight/decision; explain rationale in plain Korean. UI CTA describes actual action; do not promise unavailable functionality. Slide titles need not all end in 해요; match purpose and reference. Opening/ending use one concrete relatable question and an earned answer.
+
+## Motion
+Motion serves a specific explanation: identity, spatial continuity, feedback, causal interaction, comparison or rhythm. Avoid moving everything. Default transitions: cut for content changes; dissolve 300–500ms for calm narrative change; matched-element transition about 600–800ms when geometric continuity matters; use actual reference timings when available. Preserve stable elements and matching layer names, avoid cross-flying unrelated lines. Hold a keynote question for a brief pause, reveal brand at closing only if supported. Do not add auto advance to speaking slides without reason.
+For real app showcase (60fps.design as a reference for focused interactions):
+1. Inspect the latest actual implementation and user flow; select the smallest meaningful interaction.
+2. Prefer real runtime recording for gesture, drag, inertia, parallax, UI transitions. Clean mobile viewport, no browser chrome, no sensitive data, sufficient pause, sharp source resolution. Use 60fps only if measured/supported, otherwise accurately report frame rate. Export MP4 where supported; use GIF only where compatible and quality acceptable. A sequential UI montage can hold completed steps while the next plays. Avoid simulating fake UI as a claimed recording.
+3. HTML-to-Figma imports appearance, not necessarily executable JS behavior; when editable motion is required, recreate faithfully and label it as a motion prototype. Use native motion tools only where supported.
+4. Embed media in the requested deck when tools allow. Set autoplay/loop only if available, confirm the property, test real playback and reset/loop seam. Keep static fallback or backup. Don't claim upload or autoplay if tool only supports image fills or cannot verify playback. If network/browser access fails, supply exact local recording workflow or script, and state what still needs to happen. Never claim live capture from source code inspection alone.
+5. Reserve live demo for one high-value moment, with recording fallback. Stay inside talk limit.
+
+## QA gate before handoff
+- Reference actually inspected; measured or optically estimated geometry recorded; rendered comparison checked.
+- All visible content, images, evidence and claims checked against originals. Latest version verified or labeled.
+- At slide size: no clipped text, overlaps, inconsistent alignment, illegible labels, inappropriate crops, distorted devices, missing assets. At thumbnail size: deliberate rhythm and clear focal point.
+- Headers, folios, skipped slides, notes, transitions, durations and total time verified together. Preserve existing notes/source trace.
+- Actual presentation mode playback checked where accessible. Otherwise explicitly say only settings/static render checked.
+- Direct link/file verified. State what was changed, what is still unverified, and decisions made without explicit instructions. Do not promise asynchronous work.

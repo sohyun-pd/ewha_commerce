@@ -8,6 +8,8 @@
 
 - [Figma 장표와 프로젝트 문서 매핑](FIGMA_MAPPING.md)
 - [발표 구성과 설명 기준](PRESENTATION_OUTLINE.md)
+- [AI와 공유한 실제 작업 기준](AI_WORKFLOW.md)
+- [PPT·영상·프로젝트 스킬](../skills/README.md)
 - [저장소 전체 목차](../PROJECT-INDEX.md)
 - [현재 구현과 시연 상태](../PRODUCT-STATUS.md)
 

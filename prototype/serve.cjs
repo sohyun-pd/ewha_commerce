@@ -59,5 +59,5 @@ createServer(async (request, response) => {
     response.writeHead(500).end();
   }
 }).listen(port, host, () => {
-  console.log(`옷갈피 http://${host}:${port}`);
+  console.log(`somewear http://${host}:${port}`);
 });

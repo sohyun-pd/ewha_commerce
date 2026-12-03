@@ -1,8 +1,8 @@
-# 옷갈피 · OTGALPI
+# somewear.
 
 취향에 맞는 코디를 발견하고, 찜한 옷과 보유한 옷을 함께 활용하는 모바일 패션 서비스 프로토타입입니다. 온보딩, 추구미 탐색, 상품 비교, 옷장 정리와 착용 기록을 하나의 흐름으로 경험할 수 있습니다.
 
-프로젝트명은 옷갈피·OTGALPI이며 현재 화면 브랜드는 **somewear.**입니다. [프로젝트 전체 목차](PROJECT-INDEX.md)에서 리서치부터 PRD·구현·검증까지 순서대로 볼 수 있습니다. [Figma 발표](https://www.figma.com/slides/sQtI3R00zLFxevtabwMGqo)와 문서의 연결은 [장표 매핑](09_Presentation/FIGMA_MAPPING.md)에 정리했습니다.
+서비스 이름은 **somewear.**입니다. 이전 개발명은 옷갈피·OTGALPI입니다. [프로젝트 전체 목차](PROJECT-INDEX.md)에서 리서치부터 PRD·구현·검증까지 순서대로 볼 수 있습니다. [Figma 발표](https://www.figma.com/slides/sQtI3R00zLFxevtabwMGqo)와 문서의 연결은 [장표 매핑](09_Presentation/FIGMA_MAPPING.md)에 정리했습니다.
 
 ## 실행
 
@@ -42,6 +42,8 @@ npm start
 구글폼 30명과 1:1 인터뷰를 중심으로 [조사 개요](02_Research/RESEARCH_PLAN.md), [설문 문항](02_Research/SURVEY_QUESTIONS.md), [인터뷰 요약](02_Research/INTERVIEW_SUMMARY.md), [추가 질문지](02_Research/FOLLOW_UP_QUESTIONS.md)를 정리했습니다. 현재 장표의 응답 수·분모·목표 지표는 [수치 대조표](02_Research/SURVEY_RESULTS.md)에서 추적합니다.
 
 [문제 정의](03_Problem_Definition/README.md)와 [사용자 여정](05_User_Journey/README.md)은 [PRD](06_IA_PRD/PRD.md)의 기능·수용 기준으로 연결되며, [검증 결과](10_Workflow_Validation/VALIDATION_RESULTS.md)에는 실제 수행한 개발 검사를 기록했습니다.
+
+개발 상세는 [IA·PRD 목차](06_IA_PRD/README.md)에서 화면·상태 전이·데이터 모델·비즈니스 규칙·예외·인수 테스트·개발 순서까지 볼 수 있습니다. [심리학 근거](02_Research/PSYCHOLOGY_FRAMEWORK.md), [디자인 철학과 카피](07_Design_System/DESIGN_PHILOSOPHY.md), [PPT·영상 및 프로젝트 스킬](skills/README.md), [v1·v2와 실패 기록](history/README.md)도 함께 보관합니다.
 
 ## 시연 데이터
 

@@ -6,7 +6,8 @@ node_modules/
 .local/
 .vscode/
 .idea/
-.agents/
+.agents/*
+!.agents/skills/
 .codex/
 .claude/
 skills-lock.json

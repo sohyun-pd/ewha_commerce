@@ -8,7 +8,7 @@ npx playwright install chromium
 npm start
 ```
 
-기본 서버 주소는 `http://127.0.0.1:4174`입니다. 다른 주소는 `OTGALPI_URL` 환경 변수로 지정합니다.
+기본 서버 주소는 `http://127.0.0.1:4174`입니다. 다른 주소는 `somewear_URL` 환경 변수로 지정합니다.
 
 ## 녹화
 
