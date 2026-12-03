@@ -1,8 +1,22 @@
 {
   "name": "otgalpi",
+  "version": "1.0.0",
+  "description": "취향 탐색, 옷장 관리와 착용 기록을 연결하는 모바일 패션 서비스 프로토타입",
   "private": true,
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node prototype/serve.cjs",
-    "build": "node scripts/build-manifest.cjs"
+    "check": "node --check prototype/serve.cjs && node --check prototype/app/app.js && node --check prototype/app/wardrobe-engine.js && node --check prototype/app/onboarding-looks.js",
+    "verify:onboarding": "node demo/recorder/verify-onboarding-swipe.cjs",
+    "verify:app": "node demo/recorder/verify-app.cjs",
+    "demo:home": "node demo/recorder/home.cjs --smooth",
+    "demo:mood": "node demo/recorder/mood-detail.cjs",
+    "demo:onboarding": "node demo/recorder/onboarding.cjs"
+  },
+  "devDependencies": {
+    "ffmpeg-static": "5.3.0",
+    "playwright": "1.65.1"
   }
 }

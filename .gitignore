@@ -1,8 +1,48 @@
+# Dependencies and local settings
 node_modules/
+.env
+.env.*
+!.env.example
+.local/
+.vscode/
+.idea/
+.agents/
+.codex/
+.claude/
+skills-lock.json
+
+# Private working notes and presentation drafts
+/09_Presentation/장표관리_AI_인수인계.md
+/09_Presentation/09_Presentation/
+/IMAGE-INDEX.md
+
+# Archived prototypes and image-generation notes
+/prototype/legacy/
+/prototype/gen-old-v1/
+/prototype/*.html
+/prototype/*.md
+/prototype/app/assets/gen/PROMPTS.md
+
+# Local recordings and exploratory scripts
+/demo/exports/
+/demo/maps-compatible/
+/demo/final-maps/
+/demo/scenarios/closet-folder.json
+/demo/timelines/closet-folder.json
+/demo/recorder/*
+!/demo/recorder/deps.cjs
+!/demo/recorder/home.cjs
+!/demo/recorder/mood-detail.cjs
+!/demo/recorder/onboarding.cjs
+!/demo/recorder/native-capture.cjs
+!/demo/recorder/verify-onboarding-swipe.cjs
+!/demo/recorder/verify-app.cjs
+
+# Temporary files
+*.log
 *.bak
 *.bak-*
-**/*.bak-*
-other_proj/
-.claude/settings.local.json
+*.tmp
+*.zip
 .DS_Store
 Thumbs.db

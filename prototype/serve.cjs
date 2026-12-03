@@ -3,12 +3,15 @@ const { readFile, readdir } = require('node:fs/promises');
 const { join, normalize, extname, sep } = require('node:path');
 
 const host = '127.0.0.1';
-const port = Number(process.env.OTGALPI_PORT || 4173);
+const port = Number(process.env.OTGALPI_PORT || 4174);
 const root = join(__dirname, 'app');
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
+  '.ttf': 'font/ttf',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
   '.webp': 'image/webp',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',

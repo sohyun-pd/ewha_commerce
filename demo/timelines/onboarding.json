@@ -1,0 +1,10 @@
+{
+  "initialHold": 1800,
+  "beforeAction": 1200,
+  "betweenFields": 500,
+  "afterChoice": 1500,
+  "resultHold": 1800,
+  "cameraHold": 1700,
+  "finalHold": 2200,
+  "animationTimeout": 5000
+}
