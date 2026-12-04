@@ -7,6 +7,6 @@ S02,내 옷으로 비슷하게 코디한 경험,14,29,48,presentation_reference,
 S03,참고한 스타일을 실제 구매한 경험,11,29,38,presentation_reference,3:39
 S01_F,여성 응답의 스타일 영향,11,15,73,presentation_reference,3:39
 S01_M,남성 응답의 스타일 영향,8,15,53,presentation_reference,3:39
-S05_W,내 옷과의 조합,17,20,85,presentation_reference,3:70
-S05_F,실측과 핏,15,20,75,presentation_reference,3:70
-S05_P,가격과 할인,9,20,45,presentation_reference,3:70
+S05_W,내 옷과의 조합,26,30,85,author_reported_conversion,3:70
+S05_F,실측과 핏,23,30,75,author_reported_conversion,3:70
+S05_P,가격과 할인,14,30,45,author_reported_conversion,3:70
